@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>バイタリティデザイン合同会社｜世界の現場から、世界を変える。</title>
-<meta name="description" content="世界の現場から、世界を変える。Vitality Designは現場に足を運び、声を聞き、試行錯誤を重ねながら自社プロダクトと事業をつくる会社です。設備・修繕管理サービス「トルツグ」を開発しています。">
+<title>宿泊税クラウド｜予約データから宿泊税を判定・集計｜バイタリティデザイン</title>
+<meta name="description" content="宿泊税クラウドは、民泊・簡易宿所・ホテルの予約データから宿泊税を1人1泊ごとに判定し、施設別・オーナー別の明細と自治体別の申告用データを作るサービスです。先行導入の無料試算を受付中。">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <link rel="canonical" href="https://www.vitality-design.jp/">
 <link rel="alternate" hreflang="ja" href="https://www.vitality-design.jp/">
@@ -13,10 +13,10 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="バイタリティデザイン合同会社">
 <meta property="og:url" content="https://www.vitality-design.jp/">
-<meta property="og:title" content="バイタリティデザイン合同会社｜世界の現場から、世界を変える。">
-<meta property="og:description" content="現場に行く。自分の目で見る。自分たちでつくる。">
+<meta property="og:title" content="宿泊税クラウド｜予約データから宿泊税を判定・集計">
+<meta property="og:description" content="民泊・簡易宿所の予約データを1人1泊ごとに判定し、施設別・オーナー別明細と自治体別の申告用データを作成します。">
 <meta name="twitter:card" content="summary">
-<meta name="twitter:title" content="バイタリティデザイン合同会社｜世界の現場から、世界を変える。">
+<meta name="twitter:title" content="宿泊税クラウド｜予約データから宿泊税を判定・集計">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
@@ -262,6 +262,12 @@ html{scroll-padding-top:71px}
 .cinematic-hero-img:first-child{opacity:1}
 .world-stage-image,.world-stage-image img,.world-progress span{transition:none!important;transform:none!important}
 }
+.home-product-summary{max-width:630px;margin:22px 0 0;color:#fff;font-size:15px;line-height:2.1;text-shadow:0 1px 8px #061b1dcc}
+.home-product-cta{display:inline-flex;align-items:center;gap:18px;margin-top:25px;padding:13px 19px;border-radius:5px;background:#fff;color:#14304f;font-size:13px;font-weight:700}
+.home-product-cta:hover{background:#e9f5f3;color:#0b696a}
+.home-tax-preview{display:flex;flex-direction:column;justify-content:center;gap:13px;width:min(100%,520px);min-height:340px;padding:32px;background:#f6faf8;border:1px solid #d8e7df;border-radius:12px;box-shadow:0 25px 57px #0b4b3e25;color:#173c35}
+.home-tax-preview strong{font-size:21px}.home-tax-preview p{font-size:12px;color:#5b7469}.home-tax-step{display:grid;grid-template-columns:38px 1fr;gap:14px;align-items:center;padding:15px;border:1px solid #dfeae4;border-radius:8px;background:#fff}.home-tax-step b{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#e5f3eb;color:#147450}.home-tax-step span{font-size:12px;font-weight:700}.home-tax-step small{display:block;color:#74877d;font-size:10px;font-weight:400;margin-top:3px}
+@media(max-width:760px){.home-product-summary{font-size:12px}.home-tax-preview{min-height:0;padding:21px}.home-tax-preview strong{font-size:18px}}
 .service-examples{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 21px}.service-examples span{font-size:10px;color:#3b6951;border:1px solid #d6e4da;border-radius:3px;background:#f4f8f5;padding:5px 9px}.service-content .service-examples{margin-top:-3px}.service-visual .service-photo:focus-visible{outline-offset:-3px}
 .business-intro{margin:14px 0 0;max-width:690px;font-size:14px;line-height:1.9;color:var(--muted)}@media(max-width:600px){.business-intro{font-size:12px}}
 
@@ -753,6 +759,10 @@ html{scroll-padding-top:71px}
 .locue-request #f-topic-wrap{display:block!important}
 #contact{scroll-margin-top:116px}
 @media(max-width:760px){#contact{scroll-margin-top:83px}}
+main#main{display:flex;flex-direction:column}
+#business{order:1}
+#approach{order:2}
+#contact{order:3}
 </style>
 </head>
 <body>
@@ -764,7 +774,6 @@ html{scroll-padding-top:71px}
 </div></header>
 <nav class="mobile-nav" id="mobile-nav" aria-label="モバイルナビゲーション" hidden><a href="#business">事業紹介</a><a href="/about.html">私たちについて</a><a href="/company.html">会社概要</a><a href="#contact">お問い合わせ ↗</a></nav>
 <main id="main">
-
 
 <section class="ed-hero" aria-labelledby="ed-hero-title">
   <div class="ed-hero-gallery" aria-label="ホテル・旅館・施設などの現場イメージ">
@@ -778,7 +787,7 @@ html{scroll-padding-top:71px}
     <figure class="ed-hero-slide" data-hero-slide="7" aria-hidden="true"><img src="https://images.unsplash.com/photo-1533105079780-92b9be482077?auto=format&fit=crop&w=2000&q=84" alt="地中海の建築と街並みの風景" loading="lazy" decoding="async"></figure>
     <div class="ed-hero-shade" aria-hidden="true"></div>
   </div>
-  <div class="container ed-hero-inner"><div class="ed-hero-copy"><h1 id="ed-hero-title">世界の現場から、世界を変える。</h1></div></div>
+  <div class="container ed-hero-inner"><div class="ed-hero-copy"><h1 id="ed-hero-title">宿泊税の月次業務を、<br>予約データからシンプルに。</h1><p class="home-product-summary">宿泊税クラウドは、民泊・簡易宿所・ホテルの予約データを1人1泊ごとに判定し、施設別・オーナー別の明細と自治体別の申告用データを作るサービスです。</p><a class="home-product-cta" href="/hotel-tax-cloud/">宿泊税クラウドの機能・対応地域を見る <span aria-hidden="true">↗</span></a></div></div>
   </section>
 
 <section class="vd-story" id="approach" aria-labelledby="vd-story-title">
@@ -805,26 +814,24 @@ html{scroll-padding-top:71px}
   <article class="ed-primary-business">
    <div class="ed-primary-copy">
     
-    <h3>トルツグ</h3>
-    <p class="ed-primary-lead">修繕の連絡も、進捗確認も。ひとつに。</p>
-    <p class="ed-primary-detail">客室や設備の不具合を、現場から報告。管理者の判断、修繕業者とのやり取り、完了記録までをひとつの流れにつなぐ、設備・修繕管理サービスを開発しています。</p>
-    <a class="ed-product-cta" href="/torutsugu/">トルツグのサービスサイト <span aria-hidden="true">↗</span></a>
+    <h3>宿泊税クラウド</h3>
+    <p class="ed-primary-lead">予約ごとの判定から、月次の申告準備まで。</p>
+    <p class="ed-primary-detail">民泊・簡易宿所・ホテルの予約データから宿泊税を1人1泊ごとに判定。施設別・オーナー別の明細と自治体別の申告用データを作ります。Beds24（CSV・API）と手間いらず（CSV）に対応し、判断が必要な予約は「要確認」として人が確定します。</p>
+    <a class="ed-product-cta" href="/hotel-tax-cloud/">機能・対応地域・よくある質問を見る <span aria-hidden="true">↗</span></a>
    </div>
-   <a href="/torutsugu/" class="ed-primary-visual ed-mock-link" aria-label="トルツグのサービスサイトを見る">
- <div class="ed-mock-stage"><div class="ed-mock-green" aria-hidden="true"></div><div class="fd-screen" role="img" aria-label="ホテルAの修繕案件一覧のデモ画面"><div class="fd-screen-header"><strong>トルツグ</strong><span>ホテルA / 設備管理</span></div>
-<div class="fd-screen-body"><div class="fd-sidebar"><b>案件一覧</b><span>回答待ち</span><span>設備台帳</span><span>修繕履歴</span></div><div class="fd-screen-content"><div class="fd-screen-top"><span>修繕管理 / 案件一覧</span><i>確認待ち 2件</i></div><h3>対応状況</h3>
-<div class="fd-issue fd-issue-photo"><img class="fd-issue-thumb" src="https://images.unsplash.com/photo-1759772238012-9d5ad59ae637?auto=format&fit=crop&w=320&h=240&q=80" alt="客室の壁掛けエアコンの参考写真" loading="lazy" decoding="async" width="64" height="64"><div class="fd-issue-text"><strong>305号室｜エアコン異音</strong><small>見積回答待ち / 担当：設備主任</small></div><span class="fd-issue-state" aria-hidden="true">!</span></div>
-<div class="fd-issue fd-issue-photo"><img class="fd-issue-thumb" src="https://images.unsplash.com/photo-1544124488-80918322c89e?auto=format&fit=crop&w=320&h=240&q=80" alt="廊下の照明設備の参考写真" loading="lazy" decoding="async" width="64" height="64"><div class="fd-issue-text"><strong>2階廊下｜照明不点灯</strong><small>日程回答待ち / 担当：協力業者</small></div><span class="fd-issue-state" aria-hidden="true">↗</span></div>
-<div class="fd-issue fd-issue-photo"><img class="fd-issue-thumb" src="https://images.unsplash.com/photo-1610278764397-388d11c35ddb?auto=format&fit=crop&w=320&h=240&q=80" alt="水滴が落ちる水栓の参考写真" loading="lazy" decoding="async" width="64" height="64"><div class="fd-issue-text"><strong>210号室｜水栓の水漏れ</strong><small>修繕完了 / 作業記録あり</small></div><span class="fd-issue-state" aria-hidden="true">✓</span></div>
-</div></div></div>
-<div class="fd-mobile-preview"><img class="fd-preview-thumb" src="https://images.unsplash.com/photo-1759772238012-9d5ad59ae637?auto=format&fit=crop&w=320&h=240&q=80" alt="エアコンの参考写真" loading="eager" decoding="async" width="44" height="44"><div><small>現場からの報告</small><strong>305号室｜エアコン異音</strong><span>写真と症状を共有済み</span></div></div>
-</div>
- <p class="ed-mock-caption">※画面・案件・施設は説明用の架空サンプルです。</p>
+   <a href="/demo/hotel-tax" class="ed-primary-visual ed-mock-link" aria-label="宿泊税クラウドの画面デモを見る">
+    <div class="home-tax-preview" role="img" aria-label="宿泊税クラウドの処理の流れを示すイメージ">
+      <strong>予約データから月次の申告準備へ</strong><p>宿泊税クラウドの処理の流れ</p>
+      <div class="home-tax-step"><b>1</b><span>予約データを取り込む<small>Beds24・手間いらずなど</small></span></div>
+      <div class="home-tax-step"><b>2</b><span>1人1泊ごとに判定<small>判断が必要な予約は「要確認」へ</small></span></div>
+      <div class="home-tax-step"><b>3</b><span>明細・申告用データを作成<small>施設別・オーナー別・自治体別</small></span></div>
+    </div>
+    <p class="ed-mock-caption">処理の流れを示すイメージです。操作できる画面はデモをご覧ください。</p>
 </a>
   </article>
   <article class="ed-secondary-business">
-    <div><span class="ed-type">宿泊税の判定・明細・申告準備</span><h3>宿泊税クラウド</h3><p>民泊・簡易宿所の予約データから宿泊税を1人1泊ごとに判定し、施設別・オーナー様別の明細と、自治体別の申告用データを作るサービスです。京都市・大阪府・東京都・沖縄県・北海道など、地域ごとに違う宿泊税に対応します。</p></div>
-    <a href="/hotel-tax-cloud/" class="ed-textlink">宿泊税クラウドを見る <span aria-hidden="true">↗</span></a>
+    <div><span class="ed-type">設備・修繕管理</span><h3>トルツグ</h3><p>客室や設備の不具合報告から、管理者の判断、修繕業者とのやり取り、完了記録までをつなぐサービスを開発しています。</p></div>
+    <a href="/torutsugu/" class="ed-textlink">トルツグを見る <span aria-hidden="true">↗</span></a>
   </article>
   <article class="ed-secondary-business">
     <div><span class="ed-type">事業運営・業務改善</span><h3>オペレーションデザイン</h3><p>人材紹介会社の業務改善や標準化など、実際の現場に入り込み、仕事の流れを整えてきた取り組みです。</p></div>

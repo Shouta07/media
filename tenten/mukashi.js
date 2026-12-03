@@ -45,3 +45,22 @@ for (const button of document.querySelectorAll("button[data-save]")) {
     }
   });
 }
+
+const planner = document.querySelector("[data-planner]");
+if (planner) {
+  const controls = planner.querySelector(".planner-filters");
+  const buttons = controls.querySelectorAll("button[data-filter]");
+  const cards = planner.querySelectorAll("article[data-duration]");
+  controls.hidden = false;
+  for (const button of buttons) {
+    button.addEventListener("click", () => {
+      const duration = button.dataset.filter;
+      for (const candidate of buttons) {
+        candidate.setAttribute("aria-pressed", String(candidate === button));
+      }
+      for (const card of cards) {
+        card.hidden = duration !== "all" && card.dataset.duration !== duration;
+      }
+    });
+  }
+}

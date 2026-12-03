@@ -1,5 +1,5 @@
 
-const CACHE = "mukashi-v2";
+const CACHE = "mukashi-v3";
 const korean = "/tenten/";
 const chinese = "/tenten/zh-tw/";
 const shell = [korean, chinese, "/tenten/mukashi.css", "/tenten/mukashi.js", "/tenten/icon-192.png"];

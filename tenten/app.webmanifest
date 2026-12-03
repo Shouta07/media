@@ -1,0 +1,25 @@
+{
+  "id": "/tenten/",
+  "name": "MUKASHI",
+  "short_name": "MUKASHI",
+  "lang": "ko",
+  "start_url": "/tenten/",
+  "scope": "/tenten/",
+  "display": "standalone",
+  "background_color": "#f5efe3",
+  "theme_color": "#263e34",
+  "icons": [
+    {
+      "src": "/tenten/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/tenten/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

@@ -21,7 +21,7 @@ window.addEventListener("appinstalled", () => { installButton.hidden = true; });
 
 const labels = document.body.dataset;
 const status = document.querySelector("[data-status]");
-for (const button of document.querySelectorAll("[data-save]")) {
+for (const button of document.querySelectorAll("button[data-save]")) {
   const key = "mukashi:saved:" + button.dataset.save;
   const update = saved => {
     button.textContent = saved ? labels.saved : labels.save;

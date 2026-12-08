@@ -2,67 +2,67 @@
   "redirects": [
     {
       "source": "/torutsugu",
-      "destination": "https://michinone.link/",
+      "destination": "/michinone/",
       "permanent": false
     },
     {
       "source": "/torutsugu/",
-      "destination": "https://michinone.link/",
+      "destination": "/michinone/",
       "permanent": false
     },
     {
       "source": "/torutsugu/index.html",
-      "destination": "https://michinone.link/",
+      "destination": "/michinone/",
       "permanent": false
     },
     {
       "source": "/torutsugu/functions",
-      "destination": "https://michinone.link/",
+      "destination": "/michinone/",
       "permanent": false
     },
     {
       "source": "/torutsugu/functions/",
-      "destination": "https://michinone.link/",
+      "destination": "/michinone/",
       "permanent": false
     },
     {
       "source": "/torutsugu/functions/index.html",
-      "destination": "https://michinone.link/",
+      "destination": "/michinone/",
       "permanent": false
     },
     {
       "source": "/torutsugu/faq",
-      "destination": "https://michinone.link/",
+      "destination": "/michinone/",
       "permanent": false
     },
     {
       "source": "/torutsugu/faq/",
-      "destination": "https://michinone.link/",
+      "destination": "/michinone/",
       "permanent": false
     },
     {
       "source": "/torutsugu/faq/index.html",
-      "destination": "https://michinone.link/",
+      "destination": "/michinone/",
       "permanent": false
     },
     {
       "source": "/locue",
-      "destination": "https://michinone.link/",
+      "destination": "/michinone/",
       "permanent": false
     },
     {
       "source": "/locue/",
-      "destination": "https://michinone.link/",
+      "destination": "/michinone/",
       "permanent": false
     },
     {
       "source": "/locue/functions",
-      "destination": "https://michinone.link/",
+      "destination": "/michinone/",
       "permanent": false
     },
     {
       "source": "/locue/functions/",
-      "destination": "https://michinone.link/",
+      "destination": "/michinone/",
       "permanent": false
     },
     {
@@ -172,16 +172,6 @@
     }
   ],
   "rewrites": [
-    {
-      "source": "/",
-      "has": [
-        {
-          "type": "host",
-          "value": "michinone.link"
-        }
-      ],
-      "destination": "/michinone/index.html"
-    },
     {
       "source": "/michinone",
       "destination": "/michinone/index.html"

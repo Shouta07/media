@@ -1,24 +1,69 @@
 {
   "redirects": [
     {
+      "source": "/torutsugu",
+      "destination": "https://michinone.link/",
+      "permanent": false
+    },
+    {
+      "source": "/torutsugu/",
+      "destination": "https://michinone.link/",
+      "permanent": false
+    },
+    {
+      "source": "/torutsugu/index.html",
+      "destination": "https://michinone.link/",
+      "permanent": false
+    },
+    {
+      "source": "/torutsugu/functions",
+      "destination": "https://michinone.link/",
+      "permanent": false
+    },
+    {
+      "source": "/torutsugu/functions/",
+      "destination": "https://michinone.link/",
+      "permanent": false
+    },
+    {
+      "source": "/torutsugu/functions/index.html",
+      "destination": "https://michinone.link/",
+      "permanent": false
+    },
+    {
+      "source": "/torutsugu/faq",
+      "destination": "https://michinone.link/",
+      "permanent": false
+    },
+    {
+      "source": "/torutsugu/faq/",
+      "destination": "https://michinone.link/",
+      "permanent": false
+    },
+    {
+      "source": "/torutsugu/faq/index.html",
+      "destination": "https://michinone.link/",
+      "permanent": false
+    },
+    {
       "source": "/locue",
-      "destination": "/torutsugu/",
-      "permanent": true
+      "destination": "https://michinone.link/",
+      "permanent": false
     },
     {
       "source": "/locue/",
-      "destination": "/torutsugu/",
-      "permanent": true
+      "destination": "https://michinone.link/",
+      "permanent": false
     },
     {
       "source": "/locue/functions",
-      "destination": "/torutsugu/functions/",
-      "permanent": true
+      "destination": "https://michinone.link/",
+      "permanent": false
     },
     {
       "source": "/locue/functions/",
-      "destination": "/torutsugu/functions/",
-      "permanent": true
+      "destination": "https://michinone.link/",
+      "permanent": false
     },
     {
       "source": "/accord.html",
@@ -128,6 +173,24 @@
   ],
   "rewrites": [
     {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "michinone.link"
+        }
+      ],
+      "destination": "/michinone/index.html"
+    },
+    {
+      "source": "/michinone",
+      "destination": "/michinone/index.html"
+    },
+    {
+      "source": "/michinone/",
+      "destination": "/michinone/index.html"
+    },
+    {
       "source": "/tenten/app",
       "destination": "/tenten/app/index.html"
     },
@@ -150,14 +213,6 @@
     {
       "source": "/tenten/",
       "destination": "/tenten/index.html"
-    },
-    {
-      "source": "/torutsugu",
-      "destination": "/torutsugu/index.html"
-    },
-    {
-      "source": "/torutsugu/",
-      "destination": "/torutsugu/index.html"
     },
     {
       "source": "/service",

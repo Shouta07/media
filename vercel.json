@@ -1,68 +1,83 @@
 {
   "redirects": [
     {
+      "source": "/michinone",
+      "destination": "/meeti/",
+      "permanent": false
+    },
+    {
+      "source": "/michinone/",
+      "destination": "/meeti/",
+      "permanent": false
+    },
+    {
+      "source": "/michinone/index.html",
+      "destination": "/meeti/",
+      "permanent": false
+    },
+    {
       "source": "/torutsugu",
-      "destination": "/michinone/",
+      "destination": "/meeti/",
       "permanent": false
     },
     {
       "source": "/torutsugu/",
-      "destination": "/michinone/",
+      "destination": "/meeti/",
       "permanent": false
     },
     {
       "source": "/torutsugu/index.html",
-      "destination": "/michinone/",
+      "destination": "/meeti/",
       "permanent": false
     },
     {
       "source": "/torutsugu/functions",
-      "destination": "/michinone/",
+      "destination": "/meeti/",
       "permanent": false
     },
     {
       "source": "/torutsugu/functions/",
-      "destination": "/michinone/",
+      "destination": "/meeti/",
       "permanent": false
     },
     {
       "source": "/torutsugu/functions/index.html",
-      "destination": "/michinone/",
+      "destination": "/meeti/",
       "permanent": false
     },
     {
       "source": "/torutsugu/faq",
-      "destination": "/michinone/",
+      "destination": "/meeti/",
       "permanent": false
     },
     {
       "source": "/torutsugu/faq/",
-      "destination": "/michinone/",
+      "destination": "/meeti/",
       "permanent": false
     },
     {
       "source": "/torutsugu/faq/index.html",
-      "destination": "/michinone/",
+      "destination": "/meeti/",
       "permanent": false
     },
     {
       "source": "/locue",
-      "destination": "/michinone/",
+      "destination": "/meeti/",
       "permanent": false
     },
     {
       "source": "/locue/",
-      "destination": "/michinone/",
+      "destination": "/meeti/",
       "permanent": false
     },
     {
       "source": "/locue/functions",
-      "destination": "/michinone/",
+      "destination": "/meeti/",
       "permanent": false
     },
     {
       "source": "/locue/functions/",
-      "destination": "/michinone/",
+      "destination": "/meeti/",
       "permanent": false
     },
     {
@@ -173,12 +188,12 @@
   ],
   "rewrites": [
     {
-      "source": "/michinone",
-      "destination": "/michinone/index.html"
+      "source": "/meeti",
+      "destination": "/meeti/index.html"
     },
     {
-      "source": "/michinone/",
-      "destination": "/michinone/index.html"
+      "source": "/meeti/",
+      "destination": "/meeti/index.html"
     },
     {
       "source": "/tenten/app",

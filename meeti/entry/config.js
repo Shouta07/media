@@ -5,5 +5,5 @@ window.MEETI_CONFIG = {
   // Apps Script をウェブアプリとして公開した URL（setup.md の手順 5）
   ENDPOINT: "https://script.google.com/macros/s/AKfycbzvtoJatP-OJRBdy_4XEav_Y3mDKgBwCxM8fvO9NSxNT43D7uQ809eHyCo9Xs7zEmI9Mg/exec",
   // 同意の説明の版。説明を変えたら上げる。台帳に残る
-  CONSENT_VERSION: "2026-12-13-draft",
+  CONSENT_VERSION: "2026-12-14-draft",
 };

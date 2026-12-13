@@ -1,14 +1,154 @@
 {
   "redirects": [
     {
-      "source": "/operations.html",
+      "source": "/service",
       "destination": "/",
-      "permanent": true
+      "permanent": false
+    },
+    {
+      "source": "/service.html",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/service/",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/client-work",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/client-work.html",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/client-work/",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/agent",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/agent.html",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/agent/",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/hiring",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/hiring.html",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/hiring/",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/backoffice",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/backoffice.html",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/backoffice/",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/monthly-report",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/monthly-report.html",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/monthly-report/",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/estimate",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/estimate.html",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/estimate/",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/handover",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/handover.html",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/handover/",
+      "destination": "/",
+      "permanent": false
     },
     {
       "source": "/operations",
       "destination": "/",
-      "permanent": true
+      "permanent": false
+    },
+    {
+      "source": "/operations.html",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/operations/",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/accord",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/accord.html",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/accord/",
+      "destination": "/",
+      "permanent": false
     },
     {
       "source": "/michinone",
@@ -89,16 +229,6 @@
       "source": "/locue/functions/",
       "destination": "/meeti/",
       "permanent": false
-    },
-    {
-      "source": "/accord.html",
-      "destination": "/",
-      "permanent": true
-    },
-    {
-      "source": "/accord",
-      "destination": "/",
-      "permanent": true
     },
     {
       "source": "/principles.html",
@@ -228,34 +358,6 @@
     {
       "source": "/tenten/",
       "destination": "/tenten/index.html"
-    },
-    {
-      "source": "/service",
-      "destination": "/service.html"
-    },
-    {
-      "source": "/client-work",
-      "destination": "/client-work.html"
-    },
-    {
-      "source": "/hiring",
-      "destination": "/hiring.html"
-    },
-    {
-      "source": "/backoffice",
-      "destination": "/backoffice.html"
-    },
-    {
-      "source": "/monthly-report",
-      "destination": "/monthly-report.html"
-    },
-    {
-      "source": "/estimate",
-      "destination": "/estimate.html"
-    },
-    {
-      "source": "/handover",
-      "destination": "/handover.html"
     }
   ],
   "headers": [

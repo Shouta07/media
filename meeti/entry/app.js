@@ -21,7 +21,7 @@
     "岡山県", "広島県", "山口県", "徳島県", "香川県", "愛媛県", "高知県", "福岡県", "佐賀県", "長崎県", "熊本県",
     "大分県", "宮崎県", "鹿児島県", "沖縄県"];
 
-  // 下書き。messages.md の4章と同じ。公開の前に確かめる（Notion「タスク」の T08）
+  // messages.md の4章と同じ。変えたら config.js の CONSENT_VERSION を上げる
   const CONSENT_TEXT = [
     "運営はバイタリティデザイン合同会社です。",
     "ご登録の内容（ゴルフ歴と平均スコアの目安を含みます）と、LINE のお名前と、LINE が割り振る番号を記録します。",
@@ -259,7 +259,6 @@
     };
   }
 
-  // 試しの形で見せる例
   // 試しの形のプロフィール。?view=profile&demo=returning で、書きかけの人を見る
   function demoNote() {
     if (new URLSearchParams(window.location.search).get("demo") !== "returning") return { ok: true };

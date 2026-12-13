@@ -5,6 +5,8 @@
 
   const OPTIONS = {
     experience: ["よく行く", "年に数回", "しばらく行っていない", "これから始めたい"],
+    golfYears: ["1年より短い", "1〜4年", "5〜9年", "10〜19年", "20年以上"],
+    score: ["まだコースを回っていない", "90より少ない", "90〜99", "100〜109", "110〜119", "120より多い", "分からない"],
     style: ["1人で参加したい", "仲間と行きたいので段取りを頼みたい", "幹事として人を集めたい"],
     pains: ["一緒に行く人がいない", "日程が合わない", "幹事が大変", "移動が大変", "どこが良いか分からない", "ほか"],
     days: ["平日", "土日祝"],
@@ -21,7 +23,7 @@
   // 下書き。messages.md の4章と同じ。公開の前に確かめる（Notion「タスク」の T08）
   const CONSENT_TEXT = [
     "運営はバイタリティデザイン合同会社です。",
-    "ご登録の内容と、LINE のお名前と、LINE が割り振る番号を記録します。",
+    "ご登録の内容（ゴルフ歴と平均スコアの目安を含みます）と、LINE のお名前と、LINE が割り振る番号を記録します。",
     "ゴルフの企画のご提案と、ご連絡と、サービスの改善のためだけに使います。",
     "記録を見られるのは、運営の2人だけです。",
     "ご本人の了解なく、ほかの会社や人に渡しません。ゴルフ場などに予約で伝えるときは、先にお知らせします。",
@@ -82,6 +84,8 @@
     const data = new FormData(form);
     return {
       experience: data.get("experience") || "",
+      golfYears: data.get("golfYears") || "",
+      score: data.get("score") || "",
       style: data.get("style") || "",
       pains: data.getAll("pains"),
       painsNote: (data.get("painsNote") || "").trim(),
@@ -99,7 +103,9 @@
   // 足りないところを1つだけ返す。1度に1つだけ伝える（journey.md の画面づくりの原則）
   function validate(a) {
     if (!a.consent) return "個人情報の扱いへの同意にチェックを入れてください。";
-    if (!a.experience) return "ゴルフの経験を選んでください。";
+    if (!a.experience) return "コースに行く回数を選んでください。";
+    if (!a.golfYears) return "ゴルフ歴を選んでください。";
+    if (!a.score) return "平均スコアの目安を選んでください。";
     if (!a.style) return "参加の形を選んでください。";
     if (a.pains.length === 0 && !a.painsNote) return "困っていることを1つ以上選んでください。";
     if (!a.prefecture) return "行きたい都道府県を選んでください。";

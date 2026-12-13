@@ -1,0 +1,501 @@
+// プロフィールのページ（?view=profile）。好きなことと、やりたいこと（すごろく）を書く。
+// Notion「決定事項」の案（2026-12-14、趣味とやりたいことを聞き、すごろくで実行まで伴走する）。
+// 趣味を足すときは、gas/Code.gs の HOBBIES と HOBBY_FIELDS もそろえる。
+(function () {
+  "use strict";
+
+  const HOBBIES = [
+    { id: "golf", label: "ゴルフ", icon: "⛳" },
+    { id: "travel", label: "旅行", icon: "🧳" },
+    { id: "gourmet", label: "食べ歩き", icon: "🍶" },
+    { id: "learning", label: "学び直し", icon: "📚" },
+    { id: "music", label: "音楽", icon: "🎵" },
+    { id: "craft", label: "ものづくり", icon: "🪵" },
+    { id: "health", label: "健康づくり", icon: "🚶" },
+    { id: "family", label: "家族との時間", icon: "👪" },
+  ];
+  const OTHER = { id: "other", label: "その他", icon: "🌱" };
+
+  // 趣味ごとの詳しいこと。ゴルフは希望登録と同じ3つ（OPTIONS は app.js から受け取る）
+  const TRAVEL_FIELDS = [
+    { key: "travelStyle", label: "行きたいのは", type: "radio", options: ["国内", "海外", "どちらも"] },
+    { key: "travelFrequency", label: "旅行に行く回数", type: "radio", options: ["年に1回より少ない", "年に1〜2回", "年に3回以上"] },
+    { key: "travelWish", label: "行ってみたい場所", type: "text", placeholder: "例: 北海道の富良野、台湾" },
+  ];
+
+  // すごろくの4つのマス。ステップは、たまったスタンプの数
+  const STEPS = [
+    { label: "思い描く", done: "思い描いた", icon: "✨" },
+    { label: "計画する", done: "計画した", icon: "🗺️" },
+    { label: "やってみる", done: "やってみた", icon: "👟" },
+    { label: "ふりかえる", done: "ふりかえった", icon: "📖" },
+  ];
+  const WHEN = ["今年のうちに", "1年以内に", "2〜3年のうちに", "いつか"];
+  const IDEAS = ["孫と旅行に行く", "昔の仲間に会いに行く", "楽器をもう一度弾く", "夫婦で温泉に行く", "ふるさとを訪ねる", "ゴルフで100を切る"];
+
+  let ctx = null;
+  let data = null;
+  let consented = false;
+  let editing = null;
+
+  // ---- 小さな道具 ----
+
+  function el(tag, attrs, ...children) {
+    const node = document.createElement(tag);
+    Object.entries(attrs || {}).forEach(([key, value]) => {
+      if (value === undefined || value === null || value === false) return;
+      if (key === "class") node.className = value;
+      else if (key === "text") node.textContent = value;
+      else if (key.startsWith("on")) node.addEventListener(key.slice(2), value);
+      else node.setAttribute(key, value === true ? "" : value);
+    });
+    children.flat().forEach((child) => {
+      if (child === null || child === undefined || child === false) return;
+      node.append(child.nodeType ? child : document.createTextNode(String(child)));
+    });
+    return node;
+  }
+
+  const $ = (id) => document.getElementById(id);
+  const hobbyOf = (id) => HOBBIES.concat(OTHER).find((h) => h.id === id);
+
+  function toast(message) {
+    const box = $("toast");
+    box.textContent = message;
+    box.hidden = false;
+    clearTimeout(toast.timer);
+    toast.timer = setTimeout(() => { box.hidden = true; }, 3500);
+  }
+
+  function showNoteError(message) {
+    const box = $("note-error");
+    box.textContent = message;
+    box.hidden = !message;
+    if (message) box.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+
+  function choiceGroup(name, values, type, selected) {
+    return el("div", { class: "choices" }, values.map((value) => el("label", { class: "choice" },
+      el("input", { type, name, value, checked: Array.isArray(selected) ? selected.includes(value) : selected === value }),
+      value)));
+  }
+
+  // ---- スタンプ帳 ----
+
+  function totalStamps() {
+    return data.goals.reduce((sum, goal) => sum + goal.step, 0);
+  }
+
+  function renderStamps() {
+    const total = totalStamps();
+    $("stamp-total").textContent = String(total);
+    const grid = $("stamp-grid");
+    grid.replaceChildren();
+    const slots = Math.max(8, Math.ceil((total + 1) / 4) * 4);
+    const earned = [];
+    data.goals.slice().reverse().forEach((goal) => {
+      for (let i = 0; i < goal.step; i++) earned.push(STEPS[i]);
+    });
+    for (let i = 0; i < slots; i++) {
+      const step = earned[i];
+      grid.append(el("span", { class: step ? "stamp-slot earned" : "stamp-slot", "aria-hidden": "true" }, step ? step.icon : ""));
+    }
+    const open = data.goals.find((goal) => goal.step < 4);
+    $("stamp-next").textContent = open
+      ? `次のスタンプ: 「${open.title}」を${STEPS[open.step].label}`
+      : data.goals.length ? "すべてのやりたいことが、かないました。次のやりたいことを書いてみましょう。" : "やりたいことを1つ書くと、最初のスタンプが押されます。";
+  }
+
+  function celebrate(goal) {
+    const step = STEPS[goal.step - 1];
+    $("celebrate-icon").textContent = goal.step === 4 ? "🎉" : step.icon;
+    $("celebrate-title").textContent = goal.step === 4 ? "かないました！" : `「${step.done}」のスタンプ`;
+    $("celebrate-text").textContent = goal.step === 4
+      ? `「${goal.title}」のすごろくを、ゴールまで進めました。`
+      : `「${goal.title}」が1マス進みました。次は「${STEPS[goal.step].label}」です。`;
+    const box = $("celebrate");
+    box.hidden = false;
+    box.querySelector("button").focus();
+  }
+
+  // ---- やりたいこと ----
+
+  function board(goal) {
+    return el("ol", { class: "board", "aria-label": `すごろく。${goal.step}マス目まで進んでいます` },
+      STEPS.map((step, i) => {
+        const state = i < goal.step ? "done" : i === goal.step ? "current" : "todo";
+        return el("li", { class: `square ${state}` },
+          el("span", { class: "square-icon", "aria-hidden": "true" }, step.icon),
+          el("span", { class: "square-label" }, step.label),
+          state === "done" ? el("span", { class: "hanko", "aria-label": "スタンプ済み" }, "済") : null);
+      }),
+      el("li", { class: goal.step === 4 ? "square goal done" : "square goal todo" },
+        el("span", { class: "square-icon", "aria-hidden": "true" }, "🏁"),
+        el("span", { class: "square-label" }, "かなった")));
+  }
+
+  function nextAction(goal) {
+    if (goal.step === 1) {
+      return el("div", { class: "next" },
+        el("p", { class: "next-title" }, "次のマス: 計画する"),
+        el("p", { class: "note-plain" }, "いつ、だれと、どこで、いくらくらいでするかを決めます。担当と一緒に考えることもできます。"),
+        goal.consultedAt ? el("p", { class: "consulted" }, `${goal.consultedAt}に担当へ相談しました。トークでご連絡します。`) : null,
+        el("button", { type: "button", onclick: () => step(goal, "consult") }, "担当と一緒に計画する"),
+        el("button", { type: "button", class: "secondary", onclick: () => step(goal, "planned") }, "自分で計画できた"));
+    }
+    if (goal.step === 2) {
+      return el("div", { class: "next" },
+        el("p", { class: "next-title" }, "次のマス: やってみる"),
+        el("p", { class: "note-plain" }, "計画のとおりにやってみたら、押してください。"),
+        el("button", { type: "button", onclick: () => step(goal, "tried") }, "やってみた！"));
+    }
+    if (goal.step === 3) {
+      const area = el("textarea", { rows: "3", maxlength: "300", placeholder: "例: 孫が大きくなっていて驚いた。次は冬にも行きたい" });
+      return el("div", { class: "next" },
+        el("p", { class: "next-title" }, "次のマス: ふりかえる"),
+        el("label", { class: "text" }, "やってみて、どうでしたか", area),
+        el("button", { type: "button", onclick: () => step(goal, "reflect", area.value) }, "ふりかえりを書く"));
+    }
+    return el("div", { class: "next achieved" },
+      el("p", { class: "next-title" }, "🎉 かないました"),
+      goal.reflection ? el("p", {}, goal.reflection) : null);
+  }
+
+  function goalCard(goal) {
+    const hobby = hobbyOf(goal.category);
+    return el("article", { class: goal.step === 4 ? "card goal-card achieved" : "card goal-card" },
+      el("div", { class: "goal-head" },
+        hobby ? el("span", { class: "tag" }, `${hobby.icon} ${hobby.label}`) : null,
+        goal.when ? el("span", { class: "tag when" }, goal.when) : null,
+        goal.excitement ? el("span", { class: "stars", "aria-label": `ワクワク度 ${goal.excitement}` }, "★".repeat(goal.excitement)) : null),
+      el("h3", { class: "goal-title" }, goal.title),
+      goal.asIs || goal.toBe ? el("div", { class: "asis-tobe" },
+        el("div", { class: "asis" }, el("span", { class: "mini" }, "いま"), goal.asIs || "まだ書いていません"),
+        el("span", { class: "arrow", "aria-hidden": "true" }, "→"),
+        el("div", { class: "tobe" }, el("span", { class: "mini" }, "こうなりたい"), goal.toBe || "まだ書いていません")) : null,
+      board(goal),
+      nextAction(goal),
+      el("button", { type: "button", class: "link", onclick: () => openGoalForm(goal) }, "書き直す"));
+  }
+
+  function renderGoals() {
+    const list = $("goal-list");
+    list.replaceChildren(...data.goals.map(goalCard));
+    $("goal-empty").hidden = data.goals.length > 0;
+    renderStamps();
+  }
+
+  function openGoalForm(goal) {
+    editing = goal || null;
+    const form = $("goal-form");
+    form.reset();
+    form.elements.title.value = goal ? goal.title : "";
+    form.elements.asIs.value = goal ? goal.asIs : "";
+    form.elements.toBe.value = goal ? goal.toBe : "";
+    form.querySelectorAll("input[name=category]").forEach((i) => { i.checked = goal ? i.value === goal.category : false; });
+    form.querySelectorAll("input[name=when]").forEach((i) => { i.checked = goal ? i.value === goal.when : false; });
+    setStars(goal ? goal.excitement : 0);
+    $("goal-form-title").textContent = goal ? "やりたいことを書き直す" : "やりたいことを書く";
+    $("goal-new").hidden = true;
+    form.hidden = false;
+    form.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  function closeGoalForm() {
+    $("goal-form").hidden = true;
+    $("goal-new").hidden = false;
+    editing = null;
+  }
+
+  function setStars(n) {
+    $("goal-form").dataset.excitement = String(n);
+    document.querySelectorAll("#star-row button").forEach((b, i) => {
+      b.classList.toggle("on", i < n);
+      b.setAttribute("aria-pressed", String(i < n));
+    });
+  }
+
+  function buildGoalForm() {
+    const form = $("goal-form");
+    const ideas = el("div", { class: "ideas" }, IDEAS.map((idea) => el("button", {
+      type: "button", class: "idea", onclick: () => { form.elements.title.value = idea; },
+    }, idea)));
+    const categories = el("div", { class: "chips" }, HOBBIES.concat(OTHER).map((h) => el("label", { class: "chip" },
+      el("input", { type: "radio", name: "category", value: h.id }), `${h.icon} ${h.label}`)));
+    const stars = el("div", { id: "star-row", class: "star-row" }, [1, 2, 3, 4, 5].map((n) => el("button", {
+      type: "button", "aria-label": `ワクワク度 ${n}`, onclick: () => setStars(n),
+    }, "★")));
+    const whens = el("div", { class: "chips" }, WHEN.map((w) => el("label", { class: "chip" },
+      el("input", { type: "radio", name: "when", value: w }), w)));
+
+    form.append(
+      el("h2", { id: "goal-form-title" }, "やりたいことを書く"),
+      el("label", { class: "text" }, "やりたいこと、やり残したこと",
+        el("input", { type: "text", name: "title", maxlength: "60", placeholder: "例: 孫と北海道を旅する" })),
+      el("p", { class: "sub-label" }, "思いつかないときは、例から選べます"), ideas,
+      el("p", { class: "sub-label" }, "どんなこと"), categories,
+      el("label", { class: "text" }, "いまの自分",
+        el("small", {}, "できていないこと、気になっていること"),
+        el("textarea", { name: "asIs", rows: "2", maxlength: "300", placeholder: "例: 孫とゆっくり話せていない。何年も旅行していない" })),
+      el("label", { class: "text" }, "こうなりたい",
+        el("small", {}, "かなったときの様子"),
+        el("textarea", { name: "toBe", rows: "2", maxlength: "300", placeholder: "例: 夏休みに3泊して、一緒にラベンダー畑を歩く" })),
+      el("p", { class: "sub-label" }, "ワクワク度"), stars,
+      el("p", { class: "sub-label" }, "いつごろ"), whens,
+      el("button", { type: "submit" }, "すごろくを始める"),
+      el("button", { type: "button", class: "secondary", onclick: closeGoalForm }, "やめる"));
+    form.addEventListener("submit", onGoalSubmit);
+  }
+
+  async function onGoalSubmit(event) {
+    event.preventDefault();
+    const form = event.target;
+    const title = form.elements.title.value.trim();
+    if (!title) {
+      showNoteError("やりたいことを書いてください。");
+      return;
+    }
+    showNoteError("");
+    if (!(await ensureConsent())) return;
+    const goal = {
+      id: editing ? editing.id : "",
+      title,
+      category: (form.querySelector("input[name=category]:checked") || {}).value || "",
+      asIs: form.elements.asIs.value.trim(),
+      toBe: form.elements.toBe.value.trim(),
+      excitement: Number(form.dataset.excitement || 0),
+      when: (form.querySelector("input[name=when]:checked") || {}).value || "",
+    };
+    const button = form.querySelector("button[type=submit]");
+    button.disabled = true;
+    try {
+      const result = ctx.demo ? { ok: true, goal: demoSave(goal) } : await ctx.post({ type: "goal_save", goal });
+      if (!result.ok) throw new Error(result.error);
+      const index = data.goals.findIndex((g) => g.id === result.goal.id);
+      if (index >= 0) data.goals[index] = result.goal;
+      else data.goals.unshift(result.goal);
+      closeGoalForm();
+      renderGoals();
+      if (index < 0) celebrate(result.goal);
+    } catch (err) {
+      showNoteError("うまく保存できませんでした。少し待ってから、もう一度押してください。");
+    } finally {
+      button.disabled = false;
+    }
+  }
+
+  async function step(goal, action, note) {
+    if (action === "reflect" && !String(note || "").trim()) {
+      showNoteError("ふりかえりを、ひとこと書いてください。");
+      return;
+    }
+    showNoteError("");
+    if (!(await ensureConsent())) return;
+    try {
+      const result = ctx.demo ? { ok: true, goal: demoStep(goal, action, note) } : await ctx.post({ type: "goal_step", id: goal.id, action, note });
+      if (!result.ok) throw new Error(result.error);
+      if (action === "consult") {
+        // トークに本人の発言として残し、担当がチャットで続きを話せるようにする
+        await ctx.sendText(`やりたいこと「${goal.title}」の計画を、担当と一緒に考えたいです。`);
+        toast("担当に伝えました。トークでご連絡します。");
+      }
+      const before = goal.step;
+      Object.assign(goal, result.goal);
+      renderGoals();
+      if (goal.step > before) celebrate(goal);
+    } catch (err) {
+      showNoteError("うまく送れませんでした。少し待ってから、もう一度押してください。");
+    }
+  }
+
+  // ---- 好きなこと、わたしのこと ----
+
+  function buildLikes() {
+    const form = $("profile-form");
+    const grid = $("hobby-grid");
+    HOBBIES.forEach((h) => {
+      grid.append(el("label", { class: "tile" },
+        el("input", { type: "checkbox", name: "hobbies", value: h.id, checked: data.hobbies.includes(h.id), onchange: renderDetails }),
+        el("span", { class: "tile-icon", "aria-hidden": "true" }, h.icon),
+        el("span", { class: "tile-label" }, h.label)));
+    });
+    const other = (data.hobbyDetails.other || {}).note || "";
+    $("hobby-other").value = other;
+
+    const opts = ctx.options;
+    $("detail-golf").append(
+      el("h3", {}, "⛳ ゴルフのこと"),
+      el("p", { class: "sub-label" }, "コースに行く回数"), choiceGroup("experience", opts.experience, "radio", data.profile.experience),
+      el("p", { class: "sub-label" }, "ゴルフ歴"), choiceGroup("golfYears", opts.golfYears, "radio", data.profile.golfYears),
+      el("p", { class: "sub-label" }, "18ホールの平均スコアの目安"), choiceGroup("score", opts.score, "radio", data.profile.score));
+
+    const travel = data.hobbyDetails.travel || {};
+    $("detail-travel").append(el("h3", {}, "🧳 旅行のこと"), TRAVEL_FIELDS.map((f) => f.type === "radio"
+      ? [el("p", { class: "sub-label" }, f.label), choiceGroup(f.key, f.options, "radio", travel[f.key] || "")]
+      : el("label", { class: "text" }, f.label, el("input", { type: "text", name: f.key, maxlength: "100", placeholder: f.placeholder, value: travel[f.key] || "" }))));
+
+    const notes = $("detail-notes");
+    HOBBIES.filter((h) => !["golf", "travel"].includes(h.id)).forEach((h) => {
+      notes.append(el("label", { class: "text hobby-note", "data-hobby": h.id }, `${h.icon} ${h.label}で、どんなふうに楽しみたいですか`,
+        el("input", { type: "text", name: `note-${h.id}`, maxlength: "100", value: (data.hobbyDetails[h.id] || {}).note || "" })));
+    });
+
+    form.elements.nickname.value = data.profile.nickname || "";
+    const age = form.elements.ageGroup;
+    opts.ageGroup.forEach((value) => age.append(el("option", { value }, value || "答えない")));
+    age.value = data.profile.ageGroup || "";
+    renderDetails();
+    form.addEventListener("submit", onProfileSubmit);
+  }
+
+  function chosenHobbies() {
+    return [...document.querySelectorAll("#hobby-grid input:checked")].map((i) => i.value);
+  }
+
+  function renderDetails() {
+    const chosen = chosenHobbies();
+    $("detail-golf").hidden = !chosen.includes("golf");
+    $("detail-travel").hidden = !chosen.includes("travel");
+    document.querySelectorAll(".hobby-note").forEach((n) => { n.hidden = !chosen.includes(n.dataset.hobby); });
+    $("detail-notes").hidden = !document.querySelector(".hobby-note:not([hidden])");
+  }
+
+  function collectProfile() {
+    const form = $("profile-form");
+    const value = (name) => { const f = form.querySelector(`[name="${name}"]:checked`) || form.querySelector(`input[type=text][name="${name}"], select[name="${name}"]`); return f ? f.value.trim() : ""; };
+    const hobbies = chosenHobbies();
+    const details = {};
+    if (hobbies.includes("travel")) details.travel = { travelStyle: value("travelStyle"), travelFrequency: value("travelFrequency"), travelWish: value("travelWish") };
+    hobbies.filter((id) => !["golf", "travel"].includes(id)).forEach((id) => { details[id] = { note: value(`note-${id}`) }; });
+    const other = $("hobby-other").value.trim();
+    if (other) details.other = { note: other };
+    return {
+      nickname: value("nickname"),
+      ageGroup: value("ageGroup"),
+      experience: value("experience"),
+      golfYears: value("golfYears"),
+      score: value("score"),
+      hobbies,
+      hobbyDetails: details,
+    };
+  }
+
+  function validateProfile(p) {
+    if (p.hobbies.includes("golf")) {
+      if (!p.experience) return "ゴルフの、コースに行く回数を選んでください。";
+      if (!p.golfYears) return "ゴルフ歴を選んでください。";
+      if (!p.score) return "平均スコアの目安を選んでください。";
+    }
+    return "";
+  }
+
+  async function saveProfile(withConsent) {
+    const answers = Object.assign(collectProfile(), { consent: withConsent });
+    const message = validateProfile(answers);
+    if (message) {
+      showTab("likes");
+      showNoteError(message);
+      return false;
+    }
+    const result = ctx.demo ? { ok: true } : await ctx.post({ type: "profile_save", answers });
+    if (!result.ok) throw new Error(result.error);
+    data.profile = Object.assign(data.profile, answers);
+    data.hobbies = answers.hobbies;
+    data.hobbyDetails = answers.hobbyDetails;
+    return true;
+  }
+
+  // 同じ版に同意していない人は、最初に保存するときに同意をもらう
+  async function ensureConsent() {
+    if (consented) return true;
+    if (!$("note-consent").checked) {
+      showNoteError("個人情報の扱いへの同意にチェックを入れてください。");
+      $("note-consent-card").scrollIntoView({ behavior: "smooth", block: "center" });
+      return false;
+    }
+    try {
+      if (!(await saveProfile(true))) return false;
+    } catch (err) {
+      showNoteError("うまく保存できませんでした。少し待ってから、もう一度押してください。");
+      return false;
+    }
+    consented = true;
+    $("note-consent-card").hidden = true;
+    return true;
+  }
+
+  async function onProfileSubmit(event) {
+    event.preventDefault();
+    showNoteError("");
+    const buttons = event.target.querySelectorAll("button[type=submit]");
+    buttons.forEach((b) => { b.disabled = true; });
+    try {
+      if (!consented) {
+        if (await ensureConsent()) toast("保存しました。");
+      } else if (await saveProfile(false)) {
+        toast("保存しました。次の希望登録から、この内容を使います。");
+      }
+    } catch (err) {
+      showNoteError("うまく保存できませんでした。少し待ってから、もう一度押してください。");
+    } finally {
+      buttons.forEach((b) => { b.disabled = false; });
+    }
+  }
+
+  // ---- タブ ----
+
+  function showTab(name) {
+    document.querySelectorAll("#note-tabs [role=tab]").forEach((tab) => {
+      tab.setAttribute("aria-selected", String(tab.dataset.tab === name));
+    });
+    ["goals", "likes", "me"].forEach((id) => { $(`tab-${id}`).hidden = id !== name; });
+  }
+
+  // ---- 試しの形 ----
+
+  function demoSave(goal) {
+    const old = data.goals.find((g) => g.id === goal.id);
+    return Object.assign({ step: 1, consultedAt: "", triedAt: "", reflection: "" }, old || {}, goal, { id: goal.id || `W-9${data.goals.length}` });
+  }
+
+  function demoStep(goal, action, note) {
+    const g = Object.assign({}, goal);
+    if (action === "consult") g.consultedAt = "今日";
+    if (action === "planned") g.step = Math.max(g.step, 2);
+    if (action === "tried") g.step = Math.max(g.step, 3);
+    if (action === "reflect") { g.step = 4; g.reflection = note; }
+    return g;
+  }
+
+  // ---- 入口 ----
+
+  function start(context) {
+    ctx = context;
+    const d = context.data || {};
+    data = {
+      profile: Object.assign({ nickname: "", ageGroup: "", experience: "", golfYears: "", score: "" }, d.profile || {}),
+      hobbies: d.hobbies || [],
+      hobbyDetails: d.hobbyDetails || {},
+      goals: d.goals || [],
+    };
+    consented = Boolean(d.consentVersion) && d.consentVersion === ctx.config.CONSENT_VERSION;
+
+    const consent = $("note-consent-text");
+    ctx.consentText.forEach((line) => consent.append(el("p", {}, line)));
+    $("note-consent-card").hidden = consented;
+
+    $("note-hello").textContent = data.profile.nickname ? `${data.profile.nickname}さんのノート` : "わたしのノート";
+    buildGoalForm();
+    buildLikes();
+    renderGoals();
+    $("goal-new").addEventListener("click", () => openGoalForm(null));
+    $("goal-empty-start").addEventListener("click", () => openGoalForm(null));
+    document.querySelectorAll("#note-tabs [role=tab]").forEach((tab) => tab.addEventListener("click", () => showTab(tab.dataset.tab)));
+    $("celebrate").querySelector("button").addEventListener("click", () => { $("celebrate").hidden = true; });
+    showTab("goals");
+    $("note-loading").hidden = true;
+    $("note-body").hidden = false;
+  }
+
+  window.MeetiNote = { start };
+})();

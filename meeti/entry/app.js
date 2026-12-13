@@ -1,4 +1,4 @@
-// 希望登録のページ（journey.md の G4）、今の申し込みのページ（?view=status）、プロフィールのページ（?view=profile）。
+// 希望登録のページ（journey.md の G4）、今の申し込みのページ（?view=status）、プロフィールのページ（?view=profile、note.js）。
 // プロフィール（経験、ゴルフ歴、平均スコア、呼び名、年代）と同意は、最初の1回だけ聞き、2回目からは引き継ぐ（Notion「決定事項」の案）。
 // 選択肢を変えるときは、gas/Code.gs の OPTIONS と operations.md の台帳の列もそろえる。
 (function () {
@@ -25,7 +25,8 @@
   const CONSENT_TEXT = [
     "運営はバイタリティデザイン合同会社です。",
     "ご登録の内容（ゴルフ歴と平均スコアの目安を含みます）と、LINE のお名前と、LINE が割り振る番号を記録します。",
-    "ゴルフの企画のご提案と、ご連絡と、サービスの改善のためだけに使います。",
+    "プロフィールに好きなことや、やりたいことと、その進み具合を書いてくださったときは、それも記録します。",
+    "企画のご提案と、やりたいことの計画と実行のお手伝いと、ご連絡と、サービスの改善のためだけに使います。",
     "記録を見られるのは、運営の2人だけです。",
     "ご本人の了解なく、ほかの会社や人に渡しません。ゴルフ場などに予約で伝えるときは、先にお知らせします。",
     "消してほしいときは、いつでもこのトークでお知らせください。",
@@ -120,7 +121,6 @@
     if (!a.experience) return "コースに行く回数を選んでください。";
     if (!a.golfYears) return "ゴルフ歴を選んでください。";
     if (!a.score) return "平均スコアの目安を選んでください。";
-    if (view === "profile") return "";
     if (!a.style) return "参加の形を選んでください。";
     if (a.pains.length === 0 && !a.painsNote) return "困っていることを1つ以上選んでください。";
     if (!a.prefecture) return "行きたい都道府県を選んでください。";
@@ -160,16 +160,6 @@
     button.disabled = true;
     button.textContent = "送っています…";
     try {
-      if (view === "profile") {
-        const result = await post({ type: "profile_save", answers });
-        if (!result.ok) throw new Error(result.error || "送れませんでした");
-        form.hidden = true;
-        document.getElementById("done-title").textContent = "プロフィールを保存しました";
-        document.getElementById("done-text").textContent = "次の希望登録から、この内容を使います。";
-        document.getElementById("done").hidden = false;
-        window.scrollTo(0, 0);
-        return;
-      }
       const result = await post({ type: "register", answers });
       if (!result.ok) throw new Error(result.error || "送れませんでした");
       if (!demo && window.liff.isInClient()) {
@@ -227,11 +217,6 @@
   function applySaved(form) {
     const consented = Boolean(saved.consentVersion) && saved.consentVersion === config.CONSENT_VERSION;
     document.getElementById("consent-card").hidden = consented;
-    if (view === "profile") {
-      hideAll(".request-part", true);
-      if (saved.profile) fill(form, saved.profile);
-      return;
-    }
     if (!saved.profile) return;
     const complete = ["experience", "golfYears", "score"].every((key) => saved.profile[key]);
     if (!complete) {
@@ -245,15 +230,6 @@
     document.getElementById("profile-summary").hidden = false;
     document.getElementById("consent-done").hidden = !consented;
     if (saved.last) fill(form, saved.last);
-  }
-
-  function setupProfileView() {
-    view = "profile";
-    document.title = "プロフィール | meeti";
-    document.getElementById("title").textContent = "プロフィール";
-    document.getElementById("lead").textContent = "ここで直した内容を、次の希望登録から使います。";
-    document.getElementById("submit").textContent = "プロフィールを保存する";
-    hideAll(".request-part", true);
   }
 
   async function loadSaved(form) {
@@ -283,6 +259,49 @@
   }
 
   // 試しの形で見せる例
+  // 試しの形のプロフィール。?view=profile&demo=returning で、書きかけの人を見る
+  function demoNote() {
+    if (new URLSearchParams(window.location.search).get("demo") !== "returning") return { ok: true };
+    return Object.assign(demoSaved(), {
+      hobbies: ["golf", "travel", "music"],
+      hobbyDetails: { travel: { travelStyle: "国内", travelWish: "北海道の富良野" }, music: { note: "昔弾いていたギターをもう一度" } },
+      goals: [
+        { id: "W-902", title: "孫と北海道を旅する", category: "travel", asIs: "孫とゆっくり話せていない。何年も旅行していない", toBe: "夏休みに3泊して、一緒にラベンダー畑を歩く", excitement: 5, when: "1年以内に", step: 1, consultedAt: "", triedAt: "", reflection: "" },
+        { id: "W-901", title: "ゴルフで100を切る", category: "golf", asIs: "いつも105前後", toBe: "仲間の前で99を出す", excitement: 4, when: "今年のうちに", step: 3, consultedAt: "", triedAt: "12月1日", reflection: "" },
+        { id: "W-900", title: "ふるさとを訪ねる", category: "other", asIs: "", toBe: "", excitement: 3, when: "いつか", step: 4, consultedAt: "", triedAt: "", reflection: "同級生にも会えた。来年もまた行く" },
+      ],
+    });
+  }
+
+  async function showNote() {
+    let result = { ok: true };
+    try {
+      result = demo ? demoNote() : await post({ type: "profile_get" });
+    } catch (err) {
+      // 読めないときは、初めての人と同じ形で開く
+    }
+    window.MeetiNote.start({
+      post,
+      demo,
+      config,
+      options: OPTIONS,
+      consentText: CONSENT_TEXT,
+      data: result.ok ? result : {},
+      sendText: (text) => (!demo && window.liff.isInClient()
+        ? window.liff.sendMessages([{ type: "text", text }]).catch(() => {})
+        : Promise.resolve()),
+    });
+  }
+
+  function setupNoteView() {
+    view = "note";
+    document.title = "プロフィール | meeti";
+    document.getElementById("title").textContent = "プロフィール";
+    document.getElementById("lead").textContent = "好きなことと、やりたいことを書いておくノートです。担当が、かなえるお手伝いをします。";
+    document.getElementById("form").hidden = true;
+    document.getElementById("note").hidden = false;
+  }
+
   const DEMO_STATUS = {
     ok: true,
     registered: true,
@@ -375,10 +394,12 @@
     const viewOf = (name) => params.get("view") === name || state.includes(`view=${name}`);
     const isStatus = viewOf("status");
     if (isStatus) setupStatusView();
-    if (viewOf("profile")) setupProfileView();
+    const isNote = viewOf("profile");
+    if (isNote) setupNoteView();
     if (demo) {
       document.getElementById("demo-note").hidden = false;
       if (isStatus) showStatus();
+      else if (isNote) showNote();
       else loadSaved(form);
       return;
     }
@@ -392,6 +413,10 @@
     idToken = window.liff.getIDToken();
     if (isStatus) {
       showStatus();
+      return;
+    }
+    if (isNote) {
+      showNote();
       return;
     }
     await loadSaved(form);

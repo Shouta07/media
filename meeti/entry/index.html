@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>希望を登録する | meeti</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://static.line-scdn.net/liff/edge/2/sdk.js" charset="utf-8"></script>
+  <script src="config.js"></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <main>
+    <header>
+      <p class="brand">meeti</p>
+      <h1>ゴルフの希望を登録する</h1>
+      <p class="lead">1分ほどで終わります。登録のあと、担当が LINE でご連絡します。</p>
+      <p id="demo-note" class="note" hidden>LINE につながない試しの形で開いています。送信はどこにも届きません。</p>
+    </header>
+
+    <form id="form" novalidate>
+      <section class="card consent">
+        <h2>個人情報の扱い</h2>
+        <div id="consent-text" class="consent-text"></div>
+        <label class="check"><input type="checkbox" name="consent" required> 上の内容に同意する</label>
+      </section>
+
+      <section class="card">
+        <h2>ゴルフの経験</h2>
+        <div class="choices" data-name="experience" data-type="radio"></div>
+      </section>
+
+      <section class="card">
+        <h2>参加の形</h2>
+        <div class="choices" data-name="style" data-type="radio"></div>
+      </section>
+
+      <section class="card">
+        <h2>困っていること<small>いくつでも</small></h2>
+        <div class="choices" data-name="pains" data-type="checkbox"></div>
+        <label class="text">ほかにあれば<textarea name="painsNote" rows="2" maxlength="300"></textarea></label>
+      </section>
+
+      <section class="card">
+        <h2>行きたい地域</h2>
+        <label class="text">都道府県<select name="prefecture" required></select></label>
+        <label class="text">最寄り駅や地域<small>任意</small><input type="text" name="area" maxlength="100" placeholder="例: 大宮駅から1時間くらい"></label>
+      </section>
+
+      <section class="card">
+        <h2>行きたい時期<small>いくつでも</small></h2>
+        <div class="choices" data-name="days" data-type="checkbox"></div>
+        <label class="text">時期の希望<small>任意</small><input type="text" name="period" maxlength="100" placeholder="例: 1月の後半"></label>
+      </section>
+
+      <section class="card">
+        <h2>1回の予算<small>任意</small></h2>
+        <div class="choices" data-name="budget" data-type="radio"></div>
+      </section>
+
+      <section class="card">
+        <h2>あなたのこと<small>任意</small></h2>
+        <label class="text">呼び名<small>本名でなくて大丈夫です</small><input type="text" name="nickname" maxlength="30"></label>
+        <label class="text">年代<select name="ageGroup"></select></label>
+      </section>
+
+      <p id="error" class="error" role="alert" hidden></p>
+      <button type="submit" id="submit">この内容で登録する</button>
+    </form>
+
+    <section id="done" class="card done" hidden>
+      <h2>登録しました</h2>
+      <p>担当から LINE でご連絡します。トークに戻ってお待ちください。</p>
+      <button type="button" id="close">トークに戻る</button>
+      <pre id="demo-payload" hidden></pre>
+    </section>
+  </main>
+</body>
+</html>

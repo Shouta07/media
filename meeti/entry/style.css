@@ -93,6 +93,12 @@ a.button {
 .status-item dd { margin: 0; }
 .status-now { margin: 0; padding: 12px; border-radius: 10px; background: var(--green-pale); font-weight: 700; }
 .note-plain { color: var(--sub); }
+a.button.secondary { background: #fff; color: var(--green); border: 2px solid var(--green); }
+
+/* 2回目からのプロフィールのまとめ */
+.summary { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; margin: 0; }
+.summary dt { color: var(--sub); }
+.summary dd { margin: 0; }
 
 .error { color: var(--error); font-weight: 700; }
 .done { text-align: center; }

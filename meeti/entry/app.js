@@ -1,4 +1,5 @@
-// 希望登録のページ（journey.md の G4）と、今の申し込みのページ（?view=status）。
+// 希望登録のページ（journey.md の G4）、今の申し込みのページ（?view=status）、プロフィールのページ（?view=profile）。
+// プロフィール（経験、ゴルフ歴、平均スコア、呼び名、年代）と同意は、最初の1回だけ聞き、2回目からは引き継ぐ（Notion「決定事項」の案）。
 // 選択肢を変えるときは、gas/Code.gs の OPTIONS と operations.md の台帳の列もそろえる。
 (function () {
   "use strict";
@@ -37,6 +38,12 @@
   const demo = !config.LIFF_ID;
   let idToken = null;
   let started = false;
+  // 受け口から読んだ、前回までの内容。profile が null なら初めての人
+  let saved = { profile: null, consentVersion: "", last: null };
+  let view = "register";
+
+  const PROFILE_KEYS = ["experience", "golfYears", "score", "nickname", "ageGroup"];
+  const PROFILE_LABELS = { experience: "コースに行く回数", golfYears: "ゴルフ歴", score: "平均スコアの目安", nickname: "呼び名", ageGroup: "年代" };
 
   function readUtm() {
     const params = new URLSearchParams(window.location.search);
@@ -82,7 +89,7 @@
 
   function collect(form) {
     const data = new FormData(form);
-    return {
+    const answers = {
       experience: data.get("experience") || "",
       golfYears: data.get("golfYears") || "",
       score: data.get("score") || "",
@@ -98,14 +105,22 @@
       ageGroup: data.get("ageGroup") || "",
       consent: data.get("consent") === "on",
     };
+    // プロフィールの欄を出していないときは、前回のプロフィールを使う
+    if (saved.profile && view === "register") PROFILE_KEYS.forEach((key) => { answers[key] = saved.profile[key] || ""; });
+    return answers;
+  }
+
+  function consentNeeded() {
+    return !document.getElementById("consent-card").hidden;
   }
 
   // 足りないところを1つだけ返す。1度に1つだけ伝える（journey.md の画面づくりの原則）
   function validate(a) {
-    if (!a.consent) return "個人情報の扱いへの同意にチェックを入れてください。";
+    if (consentNeeded() && !a.consent) return "個人情報の扱いへの同意にチェックを入れてください。";
     if (!a.experience) return "コースに行く回数を選んでください。";
     if (!a.golfYears) return "ゴルフ歴を選んでください。";
     if (!a.score) return "平均スコアの目安を選んでください。";
+    if (view === "profile") return "";
     if (!a.style) return "参加の形を選んでください。";
     if (a.pains.length === 0 && !a.painsNote) return "困っていることを1つ以上選んでください。";
     if (!a.prefecture) return "行きたい都道府県を選んでください。";
@@ -141,9 +156,20 @@
     if (message) return;
 
     const button = document.getElementById("submit");
+    const buttonText = button.textContent;
     button.disabled = true;
     button.textContent = "送っています…";
     try {
+      if (view === "profile") {
+        const result = await post({ type: "profile_save", answers });
+        if (!result.ok) throw new Error(result.error || "送れませんでした");
+        form.hidden = true;
+        document.getElementById("done-title").textContent = "プロフィールを保存しました";
+        document.getElementById("done-text").textContent = "次の希望登録から、この内容を使います。";
+        document.getElementById("done").hidden = false;
+        window.scrollTo(0, 0);
+        return;
+      }
       const result = await post({ type: "register", answers });
       if (!result.ok) throw new Error(result.error || "送れませんでした");
       if (!demo && window.liff.isInClient()) {
@@ -164,7 +190,7 @@
     } catch (err) {
       showError("うまく送れませんでした。少し待ってから、もう一度押してください。");
       button.disabled = false;
-      button.textContent = "この内容で登録する";
+      button.textContent = buttonText;
     }
   }
 
@@ -172,6 +198,88 @@
     if (started) return;
     started = true;
     post({ type: "event", name: "form_start" }).catch(() => {});
+  }
+
+  // 前回の答えを、フォームに入れる
+  function fill(form, values) {
+    Object.keys(values || {}).forEach((name) => {
+      const value = values[name];
+      const fields = form.querySelectorAll(`[name="${name}"]`);
+      fields.forEach((field) => {
+        if (field.type === "radio") field.checked = field.value === value;
+        else if (field.type === "checkbox") field.checked = Array.isArray(value) && value.includes(field.value);
+        else if (typeof value === "string") field.value = value;
+      });
+    });
+  }
+
+  function hideAll(selector, hidden) {
+    document.querySelectorAll(selector).forEach((el) => { el.hidden = hidden; });
+  }
+
+  function renderSummary() {
+    const dl = document.getElementById("profile-summary-list");
+    dl.replaceChildren();
+    PROFILE_KEYS.forEach((key) => addRow(dl, PROFILE_LABELS[key], saved.profile[key]));
+  }
+
+  // 前回までの内容に合わせて、フォームの見せ方を決める
+  function applySaved(form) {
+    const consented = Boolean(saved.consentVersion) && saved.consentVersion === config.CONSENT_VERSION;
+    document.getElementById("consent-card").hidden = consented;
+    if (view === "profile") {
+      hideAll(".request-part", true);
+      if (saved.profile) fill(form, saved.profile);
+      return;
+    }
+    if (!saved.profile) return;
+    const complete = ["experience", "golfYears", "score"].every((key) => saved.profile[key]);
+    if (!complete) {
+      // 前のページで登録して、足りない項目がある人には、プロフィールの欄を埋めて出す
+      fill(form, saved.profile);
+      if (saved.last) fill(form, saved.last);
+      return;
+    }
+    hideAll(".profile-part", true);
+    renderSummary();
+    document.getElementById("profile-summary").hidden = false;
+    document.getElementById("consent-done").hidden = !consented;
+    if (saved.last) fill(form, saved.last);
+  }
+
+  function setupProfileView() {
+    view = "profile";
+    document.title = "プロフィール | meeti";
+    document.getElementById("title").textContent = "プロフィール";
+    document.getElementById("lead").textContent = "ここで直した内容を、次の希望登録から使います。";
+    document.getElementById("submit").textContent = "プロフィールを保存する";
+    hideAll(".request-part", true);
+  }
+
+  async function loadSaved(form) {
+    const loading = document.getElementById("loading");
+    form.hidden = true;
+    loading.hidden = false;
+    try {
+      const result = demo ? demoSaved() : await post({ type: "profile_get" });
+      if (result.ok) saved = { profile: result.profile || null, consentVersion: result.consentVersion || "", last: result.last || null };
+    } catch (err) {
+      // 読めないときは、初めての人と同じく全部の欄を出す
+    }
+    applySaved(form);
+    loading.hidden = true;
+    form.hidden = false;
+  }
+
+  // 試しの形で、2回目の人を見るときは ?demo=returning を付ける
+  function demoSaved() {
+    if (new URLSearchParams(window.location.search).get("demo") !== "returning") return { ok: true };
+    return {
+      ok: true,
+      consentVersion: config.CONSENT_VERSION,
+      profile: { experience: "年に数回", golfYears: "5〜9年", score: "100〜109", nickname: "たろう", ageGroup: "60代" },
+      last: { style: "1人で参加したい", pains: ["一緒に行く人がいない"], prefecture: "埼玉県", area: "大宮駅から1時間", days: ["平日"], budget: "1〜2万円" },
+    };
   }
 
   // 試しの形で見せる例
@@ -263,11 +371,15 @@
 
     // liff.line.me から開くと、最初はクエリが liff.state に入っている。どちらでも見分ける
     const params = new URLSearchParams(window.location.search);
-    const isStatus = params.get("view") === "status" || (params.get("liff.state") || "").includes("view=status");
+    const state = params.get("liff.state") || "";
+    const viewOf = (name) => params.get("view") === name || state.includes(`view=${name}`);
+    const isStatus = viewOf("status");
     if (isStatus) setupStatusView();
+    if (viewOf("profile")) setupProfileView();
     if (demo) {
       document.getElementById("demo-note").hidden = false;
       if (isStatus) showStatus();
+      else loadSaved(form);
       return;
     }
     await window.liff.init({ liffId: config.LIFF_ID });
@@ -282,7 +394,8 @@
       showStatus();
       return;
     }
-    post({ type: "event", name: "form_open" }).catch(() => {});
+    await loadSaved(form);
+    if (view === "register") post({ type: "event", name: "form_open" }).catch(() => {});
   }
 
   init().catch(() => showError("読み込みに失敗しました。LINE のトークから開き直してください。"));

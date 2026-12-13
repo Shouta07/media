@@ -151,14 +151,18 @@
     }
     if (goal.step === 3) {
       const area = el("textarea", { rows: "3", maxlength: "300", placeholder: "例: 孫が大きくなっていて驚いた。次は冬にも行きたい" });
+      const share = el("input", { type: "checkbox" });
       return el("div", { class: "next" },
         el("p", { class: "next-title" }, "次のマス: ふりかえる"),
         el("label", { class: "text" }, "やってみて、どうでしたか", area),
-        el("button", { type: "button", onclick: () => step(goal, "reflect", area.value) }, "ふりかえりを書く"));
+        el("label", { class: "check share" }, share,
+          el("span", {}, "仲間にも見せる（呼び名で、月に1回の「かなったこと便り」に載せます。選ばなければ、担当だけが読みます）")),
+        el("button", { type: "button", onclick: () => step(goal, "reflect", area.value, share.checked) }, "ふりかえりを書く"));
     }
     return el("div", { class: "next achieved" },
       el("p", { class: "next-title" }, "🎉 かないました"),
-      goal.reflection ? el("p", {}, goal.reflection) : null);
+      goal.reflection ? el("p", {}, goal.reflection) : null,
+      goal.shared ? el("p", { class: "note-plain" }, "かなったこと便りで、仲間にもお知らせします") : null);
   }
 
   function goalCard(goal) {
@@ -284,7 +288,7 @@
     }
   }
 
-  async function step(goal, action, note) {
+  async function step(goal, action, note, share) {
     if (action === "reflect" && !String(note || "").trim()) {
       showNoteError("ふりかえりを、ひとこと書いてください。");
       return;
@@ -292,7 +296,7 @@
     showNoteError("");
     if (!(await ensureConsent())) return;
     try {
-      const result = ctx.demo ? { ok: true, goal: demoStep(goal, action, note) } : await ctx.post({ type: "goal_step", id: goal.id, action, note });
+      const result = ctx.demo ? { ok: true, goal: demoStep(goal, action, note, share) } : await ctx.post({ type: "goal_step", id: goal.id, action, note, share: share === true });
       if (!result.ok) throw new Error(result.error);
       if (action === "consult") {
         // トークに本人の発言として残し、担当がチャットで続きを話せるようにする
@@ -458,12 +462,12 @@
     return Object.assign({ step: 1, consultedAt: "", triedAt: "", reflection: "" }, old || {}, goal, { id: goal.id || `W-9${data.goals.length}` });
   }
 
-  function demoStep(goal, action, note) {
+  function demoStep(goal, action, note, share) {
     const g = Object.assign({}, goal);
     if (action === "consult") g.consultedAt = "今日";
     if (action === "planned") g.step = Math.max(g.step, 2);
     if (action === "tried") g.step = Math.max(g.step, 3);
-    if (action === "reflect") { g.step = 4; g.reflection = note; }
+    if (action === "reflect") { g.step = 4; g.reflection = note; g.shared = share === true; }
     return g;
   }
 

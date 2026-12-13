@@ -324,6 +324,11 @@
       "source": "/picrelay/index.html",
       "destination": "/tenten/",
       "permanent": true
+    },
+    {
+      "source": "/meeti/entry",
+      "destination": "/meeti/entry/",
+      "permanent": true
     }
   ],
   "rewrites": [
@@ -397,6 +402,15 @@
     },
     {
       "source": "/demo/(.*)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
+    },
+    {
+      "source": "/meeti/entry/(.*)",
       "headers": [
         {
           "key": "X-Robots-Tag",

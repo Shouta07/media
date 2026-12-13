@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="style.css">
   <script src="https://static.line-scdn.net/liff/edge/2/sdk.js" charset="utf-8"></script>
   <script src="config.js"></script>
+  <script src="note.js" defer></script>
   <script src="app.js" defer></script>
 </head>
 <body>
@@ -27,7 +28,7 @@
         <h2>プロフィール</h2>
         <dl id="profile-summary-list" class="summary"></dl>
         <p id="consent-done" class="note-plain" hidden>個人情報の扱いには、同意をいただいています。</p>
-        <a class="button secondary" href="./?view=profile">プロフィールを直す</a>
+        <a class="button secondary" href="./?view=profile">プロフィールを開く</a>
       </section>
 
       <section id="consent-card" class="card consent">
@@ -95,6 +96,83 @@
       <p class="note-plain">分からないことは、トークでお知らせください。</p>
       <button type="button" class="close">トークに戻る</button>
     </section>
+
+    <!-- プロフィール（?view=profile）。好きなことと、やりたいことのすごろく。中身は note.js が作る -->
+    <section id="note" hidden>
+      <p id="note-loading" class="card">読み込んでいます…</p>
+      <div id="note-body" hidden>
+        <section class="card stamp-card">
+          <p id="note-hello" class="hello">わたしのノート</p>
+          <div class="stamp-head">
+            <h2>あつめたスタンプ</h2>
+            <p class="stamp-count"><span id="stamp-total">0</span><small>こ</small></p>
+          </div>
+          <div id="stamp-grid" class="stamp-grid"></div>
+          <p id="stamp-next" class="stamp-next"></p>
+        </section>
+
+        <section id="note-consent-card" class="card consent" hidden>
+          <h2>個人情報の扱い</h2>
+          <div id="note-consent-text" class="consent-text"></div>
+          <label class="check"><input type="checkbox" id="note-consent"> 上の内容に同意する</label>
+        </section>
+
+        <nav id="note-tabs" class="tabs" role="tablist" aria-label="ノートの中身">
+          <button type="button" role="tab" data-tab="goals" aria-selected="true">やりたいこと</button>
+          <button type="button" role="tab" data-tab="likes" aria-selected="false">好きなこと</button>
+          <button type="button" role="tab" data-tab="me" aria-selected="false">わたしのこと</button>
+        </nav>
+
+        <p id="note-error" class="error" role="alert" hidden></p>
+
+        <div id="tab-goals" role="tabpanel">
+          <section id="goal-empty" class="card empty" hidden>
+            <p class="empty-icon" aria-hidden="true">🎲</p>
+            <h2>やりたいこと、やり残したことは？</h2>
+            <p>1つ書くと、すごろくが始まります。「思い描く」「計画する」「やってみる」「ふりかえる」のマスを進めるたびに、スタンプがたまります。</p>
+            <button type="button" id="goal-empty-start">やりたいことを書く</button>
+          </section>
+          <div id="goal-list"></div>
+          <button type="button" id="goal-new" class="secondary">＋ やりたいことを書く</button>
+          <form id="goal-form" class="card goal-form" novalidate hidden></form>
+        </div>
+
+        <form id="profile-form" novalidate>
+          <div id="tab-likes" role="tabpanel" hidden>
+            <section class="card">
+              <h2>好きなこと<small>いくつでも</small></h2>
+              <div id="hobby-grid" class="tile-grid"></div>
+              <label class="text">🌱 その他<small>任意</small><input type="text" id="hobby-other" maxlength="100" placeholder="例: 釣り、写真、園芸"></label>
+            </section>
+            <section id="detail-golf" class="card" hidden></section>
+            <section id="detail-travel" class="card" hidden></section>
+            <section id="detail-notes" class="card" hidden></section>
+            <button type="submit">保存する</button>
+          </div>
+          <div id="tab-me" role="tabpanel" hidden>
+            <section class="card">
+              <h2>わたしのこと<small>任意</small></h2>
+              <label class="text">呼び名<small>本名でなくて大丈夫です</small><input type="text" name="nickname" maxlength="30"></label>
+              <label class="text">年代<select name="ageGroup"></select></label>
+            </section>
+            <button type="submit">保存する</button>
+          </div>
+        </form>
+
+        <button type="button" class="close secondary">トークに戻る</button>
+      </div>
+    </section>
+
+    <div id="toast" class="toast" role="status" hidden></div>
+    <div id="celebrate" class="celebrate" role="dialog" aria-modal="true" aria-labelledby="celebrate-title" hidden>
+      <div class="celebrate-box">
+        <div class="burst" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <p id="celebrate-icon" class="celebrate-stamp" aria-hidden="true">✨</p>
+        <h2 id="celebrate-title">スタンプ</h2>
+        <p id="celebrate-text"></p>
+        <button type="button">つづける</button>
+      </div>
+    </div>
 
     <section id="done" class="card done" hidden>
       <h2 id="done-title">登録しました</h2>

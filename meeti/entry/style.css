@@ -103,3 +103,128 @@ a.button.secondary { background: #fff; color: var(--green); border: 2px solid va
 .error { color: var(--error); font-weight: 700; }
 .done { text-align: center; }
 #demo-payload { margin-top: 16px; text-align: left; font-size: 13px; white-space: pre-wrap; background: #f0f0f0; padding: 12px; border-radius: 8px; }
+
+/* ---- プロフィール（note.js）。すごろくとスタンプで、やりたいことを進める ---- */
+:root {
+  --ink: #c0392b;        /* スタンプの朱 */
+  --sun: #f4b400;        /* ワクワク度の星 */
+  --paper: #fffaf0;      /* スタンプ帳の紙 */
+}
+
+.hello { margin: 0 0 4px; color: var(--green); font-weight: 700; }
+.stamp-card { background: var(--paper); border: 2px solid #f0e2c4; }
+.stamp-head { display: flex; align-items: baseline; justify-content: space-between; }
+.stamp-head h2 { margin: 0; }
+.stamp-count { margin: 0; font-size: 40px; font-weight: 800; color: var(--ink); line-height: 1; }
+.stamp-count small { font-size: 18px; margin-left: 2px; }
+.stamp-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 16px 0 8px; }
+.stamp-slot {
+  aspect-ratio: 1; display: grid; place-items: center; border-radius: 50%;
+  border: 2px dashed #e3d3b0; font-size: 26px;
+}
+.stamp-slot.earned { border: 3px solid var(--ink); background: #fff; transform: rotate(-8deg); box-shadow: inset 0 0 0 3px #fff, inset 0 0 0 5px rgba(192, 57, 43, .25); }
+.stamp-next { margin: 4px 0 0; font-weight: 600; }
+
+.tabs { position: sticky; top: 0; z-index: 5; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 0 0 16px; padding: 6px; background: #f5f6f5; }
+.tabs [role=tab] { min-height: 52px; border-radius: 10px; background: #fff; color: var(--text); border: 1px solid var(--line); font-weight: 700; }
+.tabs [role=tab][aria-selected=true] { background: var(--green); color: #fff; border-color: var(--green); }
+
+button.secondary { background: #fff; color: var(--green); border: 2px solid var(--green); margin-top: 10px; }
+button.link { background: none; color: var(--sub); min-height: 44px; text-decoration: underline; font-weight: 400; margin-top: 4px; }
+
+.empty { text-align: center; }
+.empty-icon { font-size: 48px; margin: 0; }
+
+.goal-card { border-left: 6px solid var(--green); }
+.goal-card.achieved { border-left-color: var(--sun); background: linear-gradient(180deg, #fffdf3, #fff); }
+.goal-head { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.tag { padding: 2px 10px; border-radius: 999px; background: var(--green-pale); color: var(--green); font-size: 15px; font-weight: 600; }
+.tag.when { background: #eef1f6; color: #3b4a63; }
+.stars { color: var(--sun); letter-spacing: 2px; font-size: 18px; }
+.goal-title { margin: 8px 0 12px; font-size: 22px; line-height: 1.4; }
+
+.asis-tobe { display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; align-items: stretch; margin-bottom: 14px; }
+.asis, .tobe { padding: 10px; border-radius: 10px; font-size: 16px; line-height: 1.5; }
+.asis { background: #f1f1f1; color: #444; }
+.tobe { background: var(--green-pale); color: #134d33; font-weight: 600; }
+.mini { display: block; font-size: 13px; font-weight: 700; color: var(--sub); margin-bottom: 2px; }
+.arrow { align-self: center; font-size: 24px; color: var(--green); font-weight: 800; }
+
+/* すごろくの盤 */
+.board { list-style: none; margin: 0 0 12px; padding: 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; position: relative; }
+.board::before { content: ""; position: absolute; left: 10%; right: 10%; top: 30px; border-top: 4px dotted #cfd8d2; z-index: 0; }
+.square { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; }
+.square-icon {
+  width: 56px; height: 56px; display: grid; place-items: center; border-radius: 50%;
+  background: #fff; border: 2px dashed #c9cfcb; font-size: 24px;
+}
+.square-label { font-size: 13px; font-weight: 700; color: var(--sub); line-height: 1.3; }
+.square.done .square-icon { border: 3px solid var(--green); background: var(--green-pale); }
+.square.done .square-label { color: var(--green); }
+.square.current .square-icon { border: 3px solid var(--sun); background: #fff8e1; animation: pulse 1.8s ease-in-out infinite; }
+.square.current .square-label { color: #8a6200; }
+.square.goal.done .square-icon { border-color: var(--sun); background: #fff3c4; }
+.hanko {
+  position: absolute; top: -6px; right: 0; width: 28px; height: 28px; display: grid; place-items: center;
+  border: 2px solid var(--ink); border-radius: 50%; color: var(--ink); background: #fff;
+  font-size: 14px; font-weight: 800; transform: rotate(-12deg);
+}
+@keyframes pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(244, 180, 0, .45); } 50% { box-shadow: 0 0 0 8px rgba(244, 180, 0, 0); } }
+
+.next { padding: 12px; border-radius: 10px; background: #fafaf7; border: 1px solid #ecebe4; }
+.next-title { margin: 0 0 4px; font-weight: 800; font-size: 19px; }
+.next .note-plain { margin: 0 0 10px; font-size: 16px; }
+.next.achieved { background: #fff8e1; border-color: #f3df9b; }
+.consulted { margin: 0 0 10px; padding: 8px 10px; border-radius: 8px; background: var(--green-pale); font-size: 16px; }
+
+/* やりたいことを書く */
+.ideas, .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.idea { width: auto; min-height: 44px; padding: 6px 14px; border-radius: 999px; background: #fff8e1; color: #6b4d00; border: 1px solid #f3df9b; font-weight: 600; font-size: 16px; }
+.chip { display: inline-flex; align-items: center; gap: 6px; min-height: 48px; padding: 6px 14px; border: 1px solid var(--line); border-radius: 999px; cursor: pointer; }
+.chip input { width: 20px; height: 20px; }
+.chip:has(input:checked) { border-color: var(--green); background: var(--green-pale); font-weight: 700; }
+.star-row { display: flex; gap: 6px; }
+.star-row button { width: 56px; min-height: 56px; font-size: 30px; background: #fff; color: #d9d9d9; border: 1px solid var(--line); }
+.star-row button.on { color: var(--sun); border-color: var(--sun); background: #fffbea; }
+.goal-form button[type=submit] { margin-top: 20px; }
+
+/* 好きなこと */
+.tile-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+.tile { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 96px; border: 2px solid var(--line); border-radius: 14px; cursor: pointer; background: #fff; }
+.tile input { position: absolute; opacity: 0; }
+.tile-icon { font-size: 32px; }
+.tile-label { font-weight: 700; }
+.tile:has(input:checked) { border-color: var(--green); background: var(--green-pale); }
+.tile:has(input:checked)::after { content: "✓"; position: absolute; top: 6px; right: 10px; color: var(--green); font-weight: 800; }
+.tile:has(input:focus-visible) { outline: 3px solid var(--sun); }
+#detail-golf h3, #detail-travel h3 { margin: 0 0 8px; }
+
+/* お知らせとお祝い */
+.toast { position: fixed; left: 16px; right: 16px; bottom: 20px; z-index: 20; max-width: 528px; margin: 0 auto; padding: 14px 16px; border-radius: 12px; background: #1f2a24; color: #fff; font-weight: 600; text-align: center; }
+.celebrate { position: fixed; inset: 0; z-index: 30; display: grid; place-items: center; padding: 24px; background: rgba(20, 30, 25, .55); }
+.celebrate[hidden] { display: none; }
+.celebrate-box { position: relative; width: 100%; max-width: 380px; padding: 28px 20px 20px; border-radius: 20px; background: var(--paper); text-align: center; overflow: hidden; }
+.celebrate-stamp {
+  width: 120px; height: 120px; margin: 0 auto 8px; display: grid; place-items: center; border-radius: 50%;
+  border: 5px solid var(--ink); background: #fff; font-size: 56px; transform: rotate(-10deg);
+  animation: press .5s cubic-bezier(.2, 1.6, .4, 1) both;
+}
+.celebrate-box h2 { color: var(--ink); font-size: 24px; }
+.burst i { position: absolute; top: 70px; left: 50%; width: 10px; height: 10px; border-radius: 2px; animation: fly 1s ease-out both; }
+.burst i:nth-child(odd) { background: var(--sun); }
+.burst i:nth-child(even) { background: var(--green); }
+.burst i:nth-child(1) { --x: -130px; --y: -40px; }
+.burst i:nth-child(2) { --x: 130px; --y: -50px; }
+.burst i:nth-child(3) { --x: -90px; --y: 60px; }
+.burst i:nth-child(4) { --x: 100px; --y: 70px; }
+.burst i:nth-child(5) { --x: -150px; --y: 10px; }
+.burst i:nth-child(6) { --x: 150px; --y: 20px; }
+.burst i:nth-child(7) { --x: -40px; --y: -70px; }
+.burst i:nth-child(8) { --x: 50px; --y: -75px; }
+@keyframes press { from { transform: scale(2.2) rotate(-25deg); opacity: 0; } to { transform: scale(1) rotate(-10deg); opacity: 1; } }
+@keyframes fly { from { transform: translate(0, 0) rotate(0); opacity: 1; } to { transform: translate(var(--x), var(--y)) rotate(200deg); opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .square.current .square-icon, .celebrate-stamp, .burst i { animation: none; }
+  .burst { display: none; }
+}

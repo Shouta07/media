@@ -305,11 +305,23 @@
   const DEMO_STATUS = {
     ok: true,
     registered: true,
-    pending: false,
     items: [{
+      customerId: "G-001",
+      receivedAt: "2026年12月14日",
+      status: "受け付けました。担当が地域と日程を確かめています",
+      step: 1,
+      active: true,
+      area: "埼玉県",
+      period: "土日祝",
+      style: "1人で参加したい",
+      budget: "1〜2万円",
+      plan: null,
+    }, {
       customerId: "G-000",
       receivedAt: "2026年12月14日",
       status: "企画をご提案しました。お返事をお待ちしています",
+      step: 3,
+      active: true,
       area: "東京都",
       period: "平日",
       plan: { date: "2027年1月20日 8:30", course: "（例）〇〇カントリークラブ", meeting: "（例）大宮駅 西口" },
@@ -325,38 +337,65 @@
     dl.append(dt, dd);
   }
 
+  const STATUS_STEPS = ["受付", "相談", "ご提案", "お申し込み"];
+
+  function statusCard(item) {
+    const card = document.createElement("section");
+    card.className = item.active ? "card status-item" : "card status-item past";
+    const h2 = document.createElement("h2");
+    h2.textContent = `お申し込み ${item.customerId}`;
+    const now = document.createElement("p");
+    now.className = "status-now";
+    now.textContent = item.status;
+    card.append(h2, now);
+    if (item.active) {
+      // 今どこまで進んでいるかを、4つの段で見せる
+      const steps = document.createElement("ol");
+      steps.className = "status-steps";
+      STATUS_STEPS.forEach((label, i) => {
+        const li = document.createElement("li");
+        li.textContent = label;
+        if (i < item.step) li.className = "done";
+        if (i === item.step - 1) li.setAttribute("aria-current", "step");
+        steps.append(li);
+      });
+      card.append(steps);
+    }
+    const dl = document.createElement("dl");
+    addRow(dl, "受け付けた日", item.receivedAt);
+    addRow(dl, "行きたい地域", item.area);
+    addRow(dl, "行きたい時期", item.period);
+    addRow(dl, "参加の形", item.style);
+    addRow(dl, "1回の予算", item.budget);
+    if (item.plan) {
+      addRow(dl, "企画の日時", item.plan.date);
+      addRow(dl, "ゴルフ場", item.plan.course);
+      addRow(dl, "集合", item.plan.meeting);
+    }
+    card.append(dl);
+    return card;
+  }
+
   function renderStatus(result) {
     document.getElementById("status-loading").hidden = true;
     const list = document.getElementById("status-list");
-    result.items.forEach((item) => {
-      const card = document.createElement("section");
-      card.className = "card status-item";
-      const h2 = document.createElement("h2");
-      h2.textContent = `お申し込み ${item.customerId}`;
-      const now = document.createElement("p");
-      now.className = "status-now";
-      now.textContent = item.status;
-      const dl = document.createElement("dl");
-      addRow(dl, "受け付けた日", item.receivedAt);
-      addRow(dl, "行きたい地域", item.area);
-      addRow(dl, "行きたい時期", item.period);
-      if (item.plan) {
-        addRow(dl, "企画の日時", item.plan.date);
-        addRow(dl, "ゴルフ場", item.plan.course);
-        addRow(dl, "集合", item.plan.meeting);
-      }
-      card.append(h2, now, dl);
-      list.append(card);
-    });
-    if (result.items.length > 0) return;
-
-    const text = document.getElementById("status-empty-text");
-    if (result.pending) {
-      text.textContent = "ご登録を受け付けました。担当が地域と日程を確かめています。確かめ終わると、ここに表示されます。";
-    } else {
-      text.textContent = "今、進んでいるお申し込みはありません。";
-      document.getElementById("status-register").hidden = false;
+    const active = result.items.filter((item) => item.active);
+    const past = result.items.filter((item) => !item.active);
+    if (active.length) {
+      const h = document.createElement("h2");
+      h.className = "list-title";
+      h.textContent = `進んでいるお申し込み（${active.length}件）`;
+      list.append(h, ...active.map(statusCard));
     }
+    if (past.length) {
+      const h = document.createElement("h2");
+      h.className = "list-title";
+      h.textContent = "これまでのお申し込み";
+      list.append(h, ...past.map(statusCard));
+    }
+    if (active.length > 0) return;
+    document.getElementById("status-empty-text").textContent = "今、進んでいるお申し込みはありません。";
+    document.getElementById("status-register").hidden = false;
     document.getElementById("status-empty").hidden = false;
   }
 

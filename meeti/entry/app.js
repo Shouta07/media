@@ -1,4 +1,4 @@
-// 希望登録のページ（journey.md の G4）。
+// 希望登録のページ（journey.md の G4）と、今の申し込みのページ（?view=status）。
 // 選択肢を変えるときは、gas/Code.gs の OPTIONS と operations.md の台帳の列もそろえる。
 (function () {
   "use strict";
@@ -174,25 +174,114 @@
     post({ type: "event", name: "form_start" }).catch(() => {});
   }
 
+  // 試しの形で見せる例
+  const DEMO_STATUS = {
+    ok: true,
+    registered: true,
+    pending: false,
+    items: [{
+      customerId: "G-000",
+      receivedAt: "2026年12月14日",
+      status: "企画をご提案しました。お返事をお待ちしています",
+      area: "東京都",
+      period: "平日",
+      plan: { date: "2027年1月20日 8:30", course: "（例）〇〇カントリークラブ", meeting: "（例）大宮駅 西口" },
+    }],
+  };
+
+  function addRow(dl, label, value) {
+    if (!value) return;
+    const dt = document.createElement("dt");
+    dt.textContent = label;
+    const dd = document.createElement("dd");
+    dd.textContent = value;
+    dl.append(dt, dd);
+  }
+
+  function renderStatus(result) {
+    document.getElementById("status-loading").hidden = true;
+    const list = document.getElementById("status-list");
+    result.items.forEach((item) => {
+      const card = document.createElement("section");
+      card.className = "card status-item";
+      const h2 = document.createElement("h2");
+      h2.textContent = `お申し込み ${item.customerId}`;
+      const now = document.createElement("p");
+      now.className = "status-now";
+      now.textContent = item.status;
+      const dl = document.createElement("dl");
+      addRow(dl, "受け付けた日", item.receivedAt);
+      addRow(dl, "行きたい地域", item.area);
+      addRow(dl, "行きたい時期", item.period);
+      if (item.plan) {
+        addRow(dl, "企画の日時", item.plan.date);
+        addRow(dl, "ゴルフ場", item.plan.course);
+        addRow(dl, "集合", item.plan.meeting);
+      }
+      card.append(h2, now, dl);
+      list.append(card);
+    });
+    if (result.items.length > 0) return;
+
+    const text = document.getElementById("status-empty-text");
+    if (result.pending) {
+      text.textContent = "ご登録を受け付けました。担当が地域と日程を確かめています。確かめ終わると、ここに表示されます。";
+    } else {
+      text.textContent = "今、進んでいるお申し込みはありません。";
+      document.getElementById("status-register").hidden = false;
+    }
+    document.getElementById("status-empty").hidden = false;
+  }
+
+  async function showStatus() {
+    try {
+      const result = demo ? DEMO_STATUS : await post({ type: "status" });
+      if (!result.ok) throw new Error(result.error || "読めませんでした");
+      renderStatus(result);
+    } catch (err) {
+      document.getElementById("status-loading").textContent =
+        "うまく読み込めませんでした。少し待ってから、トークのメニューからもう一度開いてください。";
+    }
+  }
+
+  function setupStatusView() {
+    document.title = "今の申し込み | meeti";
+    document.getElementById("title").textContent = "今の申し込み";
+    document.getElementById("lead").textContent = "担当と進めているお申し込みを表示します。";
+    document.getElementById("form").hidden = true;
+    document.getElementById("status").hidden = false;
+  }
+
   async function init() {
     renderChoices();
     const form = document.getElementById("form");
     form.addEventListener("submit", onSubmit);
     form.addEventListener("change", onFirstInput, { once: true });
-    document.getElementById("close").addEventListener("click", () => {
+    document.querySelectorAll(".close").forEach((button) => button.addEventListener("click", () => {
       if (!demo && window.liff.isInClient()) window.liff.closeWindow();
-    });
+    }));
 
+    // liff.line.me から開くと、最初はクエリが liff.state に入っている。どちらでも見分ける
+    const params = new URLSearchParams(window.location.search);
+    const isStatus = params.get("view") === "status" || (params.get("liff.state") || "").includes("view=status");
+    if (isStatus) setupStatusView();
     if (demo) {
       document.getElementById("demo-note").hidden = false;
+      if (isStatus) showStatus();
       return;
     }
     await window.liff.init({ liffId: config.LIFF_ID });
+    // liff.line.me の URL のクエリは、liff.init が付け直して開き直す。その前には何もしない
+    if (new URLSearchParams(window.location.search).has("liff.state")) return;
     if (!window.liff.isLoggedIn()) {
       window.liff.login({ redirectUri: window.location.href });
       return;
     }
     idToken = window.liff.getIDToken();
+    if (isStatus) {
+      showStatus();
+      return;
+    }
     post({ type: "event", name: "form_open" }).catch(() => {});
   }
 

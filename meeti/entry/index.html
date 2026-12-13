@@ -14,8 +14,8 @@
   <main>
     <header>
       <p class="brand">meeti</p>
-      <h1>ゴルフの希望を登録する</h1>
-      <p class="lead">1分ほどで終わります。登録のあと、担当が LINE でご連絡します。</p>
+      <h1 id="title">ゴルフの希望を登録する</h1>
+      <p id="lead" class="lead">1分ほどで終わります。登録のあと、担当が LINE でご連絡します。</p>
       <p id="demo-note" class="note" hidden>LINE につながない試しの形で開いています。送信はどこにも届きません。</p>
     </header>
 
@@ -74,10 +74,22 @@
       <button type="submit" id="submit">この内容で登録する</button>
     </form>
 
+    <!-- 今の申し込み（?view=status で開く）。中身は app.js が作る -->
+    <section id="status" hidden>
+      <p id="status-loading" class="card">読み込んでいます…</p>
+      <div id="status-list"></div>
+      <section id="status-empty" class="card" hidden>
+        <p id="status-empty-text"></p>
+        <a id="status-register" class="button" href="./?utm_source=line&amp;utm_medium=status" hidden>希望を登録する</a>
+      </section>
+      <p class="note-plain">分からないことは、トークでお知らせください。</p>
+      <button type="button" class="close">トークに戻る</button>
+    </section>
+
     <section id="done" class="card done" hidden>
       <h2>登録しました</h2>
       <p>担当から LINE でご連絡します。トークに戻ってお待ちください。</p>
-      <button type="button" id="close">トークに戻る</button>
+      <button type="button" class="close">トークに戻る</button>
       <pre id="demo-payload" hidden></pre>
     </section>
   </main>

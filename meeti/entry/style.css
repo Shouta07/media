@@ -74,6 +74,25 @@ button {
   cursor: pointer;
 }
 button:disabled { opacity: 0.6; }
+a.button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 56px;
+  margin-top: 12px;
+  border-radius: 12px;
+  background: var(--green);
+  color: #fff;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+/* 今の申し込み */
+.status-item dl { margin: 0; }
+.status-item dt { margin-top: 12px; color: var(--sub); font-size: 15px; }
+.status-item dd { margin: 0; }
+.status-now { margin: 0; padding: 12px; border-radius: 10px; background: var(--green-pale); font-weight: 700; }
+.note-plain { color: var(--sub); }
 
 .error { color: var(--error); font-weight: 700; }
 .done { text-align: center; }

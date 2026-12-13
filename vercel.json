@@ -333,6 +333,94 @@
   ],
   "rewrites": [
     {
+      "source": "/meeti/experiences/nature/",
+      "destination": "/meeti/experiences/nature/index.html"
+    },
+    {
+      "source": "/meeti/experiences/nature",
+      "destination": "/meeti/experiences/nature/index.html"
+    },
+    {
+      "source": "/meeti/experiences/jazz/",
+      "destination": "/meeti/experiences/jazz/index.html"
+    },
+    {
+      "source": "/meeti/experiences/jazz",
+      "destination": "/meeti/experiences/jazz/index.html"
+    },
+    {
+      "source": "/meeti/experiences/art/",
+      "destination": "/meeti/experiences/art/index.html"
+    },
+    {
+      "source": "/meeti/experiences/art",
+      "destination": "/meeti/experiences/art/index.html"
+    },
+    {
+      "source": "/meeti/experiences/wine/",
+      "destination": "/meeti/experiences/wine/index.html"
+    },
+    {
+      "source": "/meeti/experiences/wine",
+      "destination": "/meeti/experiences/wine/index.html"
+    },
+    {
+      "source": "/meeti/experiences/craft/",
+      "destination": "/meeti/experiences/craft/index.html"
+    },
+    {
+      "source": "/meeti/experiences/craft",
+      "destination": "/meeti/experiences/craft/index.html"
+    },
+    {
+      "source": "/meeti/experiences/golf/",
+      "destination": "/meeti/experiences/golf/index.html"
+    },
+    {
+      "source": "/meeti/experiences/golf",
+      "destination": "/meeti/experiences/golf/index.html"
+    },
+    {
+      "source": "/meeti/experiences/architecture/",
+      "destination": "/meeti/experiences/architecture/index.html"
+    },
+    {
+      "source": "/meeti/experiences/architecture",
+      "destination": "/meeti/experiences/architecture/index.html"
+    },
+    {
+      "source": "/meeti/experiences/chef/",
+      "destination": "/meeti/experiences/chef/index.html"
+    },
+    {
+      "source": "/meeti/experiences/chef",
+      "destination": "/meeti/experiences/chef/index.html"
+    },
+    {
+      "source": "/meeti/diagnosis/",
+      "destination": "/meeti/diagnosis/index.html"
+    },
+    {
+      "source": "/meeti/diagnosis",
+      "destination": "/meeti/diagnosis/index.html"
+    },
+    {
+      "source": "/meeti/request/",
+      "destination": "/meeti/request/index.html"
+    },
+    {
+      "source": "/meeti/request",
+      "destination": "/meeti/request/index.html"
+    },
+    {
+      "source": "/meeti/experiences/",
+      "destination": "/meeti/experiences/index.html"
+    },
+    {
+      "source": "/meeti/experiences",
+      "destination": "/meeti/experiences/index.html"
+    },
+    {
       "source": "/meeti",
       "destination": "/meeti/index.html"
     },

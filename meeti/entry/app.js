@@ -130,7 +130,7 @@
   }
 
   async function post(body) {
-    const payload = Object.assign({ idToken, utm: readUtm(), consentVersion: config.CONSENT_VERSION }, body);
+    const payload = Object.assign({ idToken, utm: readUtm(), consentVersion: config.CONSENT_VERSION, consentAskFrom: config.CONSENT_ASK_FROM }, body);
     if (demo || !config.ENDPOINT) return { ok: true, demo: true, payload };
     // text/plain にして、Apps Script への送信で事前の確認（CORS のプリフライト）を起こさない
     const res = await fetch(config.ENDPOINT, {
@@ -214,9 +214,16 @@
     PROFILE_KEYS.forEach((key) => addRow(dl, PROFILE_LABELS[key], saved.profile[key]));
   }
 
+  // 前に同意していれば、聞き直さない。CONSENT_ASK_FROM より前の版の同意だけを聞き直す
+  // 版は「2026-12-14c-draft」の形なので、末尾の -draft を外して文字の順で比べる
+  function consentStillValid(version) {
+    const base = (v) => String(v || "").replace(/-draft$/, "");
+    return Boolean(version) && base(version) >= base(config.CONSENT_ASK_FROM);
+  }
+
   // 前回までの内容に合わせて、フォームの見せ方を決める
   function applySaved(form) {
-    const consented = Boolean(saved.consentVersion) && saved.consentVersion === config.CONSENT_VERSION;
+    const consented = consentStillValid(saved.consentVersion);
     document.getElementById("consent-card").hidden = consented;
     if (!saved.profile) return;
     const complete = ["experience", "golfYears", "score"].every((key) => saved.profile[key]);
@@ -286,6 +293,7 @@
       config,
       options: OPTIONS,
       consentText: CONSENT_TEXT,
+      consentStillValid,
       data: result.ok ? result : {},
       sendText: (text) => (!demo && window.liff.isInClient()
         ? window.liff.sendMessages([{ type: "text", text }]).catch(() => {})

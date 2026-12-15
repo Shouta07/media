@@ -409,7 +409,7 @@
     return true;
   }
 
-  // 同じ版に同意していない人は、最初に保存するときに同意をもらう
+  // まだ同意していない人は、最初に保存するときに同意をもらう
   async function ensureConsent() {
     if (consented) return true;
     if (!$("note-consent").checked) {
@@ -482,7 +482,7 @@
       hobbyDetails: d.hobbyDetails || {},
       goals: d.goals || [],
     };
-    consented = Boolean(d.consentVersion) && d.consentVersion === ctx.config.CONSENT_VERSION;
+    consented = ctx.consentStillValid(d.consentVersion);
 
     const consent = $("note-consent-text");
     ctx.consentText.forEach((line) => consent.append(el("p", {}, line)));

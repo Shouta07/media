@@ -162,6 +162,7 @@ button.edit { width: auto; min-height: 44px; padding: 0 16px; flex: none; backgr
 .track-row:not(:last-child)::after { content: ""; position: absolute; right: 12%; bottom: -22px; height: 22px; border-right: 4px dotted #e3c98f; }
 .track-row.rev:not(:last-child)::after { right: auto; left: 12%; border-right: none; border-left: 4px dotted #e3c98f; }
 .cell {
+  font: inherit; color: inherit; padding: 0; cursor: pointer; width: 100%;
   position: relative; z-index: 1; aspect-ratio: 1; display: grid; place-items: center; align-content: center; gap: 2px;
   border-radius: 14px; border: 2px dashed #e3d3b0; background: #fff;
 }
@@ -180,6 +181,11 @@ button.edit { width: auto; min-height: 44px; padding: 0 16px; flex: none; backgr
   position: absolute; left: 50%; top: -14px; transform: translateX(-50%); white-space: nowrap;
   padding: 2px 8px; border-radius: 999px; background: var(--ink); color: #fff; font-size: 14px; font-weight: 800;
 }
+.cell.picked { outline: 4px solid #1a73e8; outline-offset: 2px; }
+.track-hint { margin: -8px 0 8px; color: var(--sub); font-size: 15px; }
+.track-detail { margin: 0 0 10px; padding: 12px 14px; border-radius: 12px; background: #fff; border: 2px solid var(--ink); }
+.track-detail p { margin: 0 0 4px; }
+.track-detail .track-detail-title { font-weight: 800; color: var(--ink); }
 @keyframes glow { 50% { box-shadow: 0 0 0 8px rgba(31, 122, 77, .08); } }
 
 .stamp-next { margin: 4px 0 0; font-weight: 600; }

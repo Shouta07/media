@@ -138,18 +138,20 @@
   function renderStamps() {
     const total = totalStamps();
     $("stamp-total").textContent = String(total);
+    // マスごとに、どのやりたいことの、どのステップかを持つ（古いやりたいことから順に）
     const earned = [];
     data.goals.slice().reverse().forEach((goal) => {
-      for (let i = 0; i < goal.step; i++) earned.push(STEPS[i]);
+      for (let i = 0; i < goal.step; i++) earned.push({ goal, index: i });
     });
     const sheet = Math.floor(total / TRACK);
     const pos = total % TRACK;
+    const open = data.goals.find((goal) => goal.step < 4);
     const cells = [];
-    for (let n = 0; n <= TRACK; n++) cells.push(trackCell(n, pos, earned[sheet * TRACK + n - 1]));
+    for (let n = 0; n <= TRACK; n++) cells.push(trackCell(n, pos, earned[sheet * TRACK + n - 1], open));
     const track = $("track");
     track.replaceChildren();
     for (let row = 0; row * 4 < cells.length; row++) {
-      track.append(el("div", { class: row % 2 ? "track-row rev" : "track-row", "aria-hidden": "true" }, cells.slice(row * 4, row * 4 + 4)));
+      track.append(el("div", { class: row % 2 ? "track-row rev" : "track-row" }, cells.slice(row * 4, row * 4 + 4)));
     }
     const board = sheet > 0 ? `${sheet + 1}枚めの盤の` : "";
     $("track-where").textContent = total === 0
@@ -157,14 +159,13 @@
       : pos === 0
         ? `${sheet}枚めの盤のゴールに着きました。${sheet + 1}枚めのスタートから進みます。`
         : `いま ${board}${pos}マスめにいます。ゴールまで、あと ${TRACK - pos}マスです。`;
-    track.setAttribute("aria-label", $("track-where").textContent);
-    const open = data.goals.find((goal) => goal.step < 4);
     $("stamp-next").textContent = open
       ? `次のマス: 「${open.title}」を${STEPS[open.step].label}`
       : data.goals.length ? "すべてのやりたいことが、かないました。次のやりたいことを書くと、また進めます。" : "次のマス: やりたいことを1つ書く";
+    $("track-detail").hidden = true;
   }
 
-  function trackCell(n, pos, step) {
+  function trackCell(n, pos, mark, open) {
     const classes = ["cell"];
     let icon = "";
     let label = String(n);
@@ -174,7 +175,7 @@
       label = "スタート";
     } else if (n <= pos) {
       classes.push("earned");
-      icon = step ? step.icon : "✨";
+      icon = mark ? STEPS[mark.index].icon : "✨";
     } else if (n === TRACK) {
       classes.push("goal");
       icon = "🏁";
@@ -189,10 +190,48 @@
     }
     const here = n === pos;
     if (here) classes.push("here");
-    return el("div", { class: classes.join(" ") },
-      el("span", { class: "cell-icon" }, icon),
-      el("span", { class: "cell-label" }, label),
-      here ? el("span", { class: "piece" }, "🧑 いまここ") : null);
+    const name = n === 0 ? "スタート" : n === TRACK ? "ゴール" : `${n}マスめ`;
+    const button = el("button", { type: "button", class: classes.join(" "), "aria-label": `${name}。押すと、ここで何をしたかが出ます` },
+      el("span", { class: "cell-icon", "aria-hidden": "true" }, icon),
+      el("span", { class: "cell-label", "aria-hidden": "true" }, label),
+      here ? el("span", { class: "piece", "aria-hidden": "true" }, "🧑 いまここ") : null);
+    button.addEventListener("click", () => showCell(button, cellDetail(n, pos, mark, open)));
+    return button;
+  }
+
+  // マスで何をしたか。やりたいことと、そのステップでしたことと、日付を出す
+  function cellDetail(n, pos, mark, open) {
+    const nextText = open ? `「${open.title}」を${STEPS[open.step].label}と、ここに進みます。` : "やりたいことを書くと、ここに進みます。";
+    if (n === 0) return { title: "🚩 スタート", lines: ["ここから始まります。やりたいことを書くたび、計画するたび、やってみるたび、ふりかえるたびに1マス進みます。"] };
+    if (n > pos) {
+      if (n === pos + 1) return { title: "👣 つぎのマス", lines: [nextText] };
+      if (n === TRACK) return { title: "🏁 ゴール", lines: [`あと ${TRACK - pos}マスで着きます。着いたら、次の盤のスタートから進みます。`] };
+      return { title: `${n}マスめ`, lines: ["まだ進んでいないマスです。"] };
+    }
+    if (!mark) return { title: `${n}マスめ`, lines: ["前に進んだマスです。"] };
+    const goal = mark.goal;
+    const step = STEPS[mark.index];
+    const lines = [`「${goal.title}」を${step.done}。`];
+    const when = [goal.createdAt, goal.consultedAt, goal.triedAt, ""][mark.index];
+    if (mark.index === 0 && goal.toBe) lines.push(`こうなりたい: ${goal.toBe}`);
+    if (mark.index === 1 && goal.consultedAt) lines.push("担当と一緒に計画しました。");
+    if (mark.index === 3 && goal.reflection) lines.push(`ふりかえり: ${goal.reflection}`);
+    if (when) lines.push(`日付: ${when}`);
+    return { title: `${step.icon} ${n}マスめ「${step.done}」`, lines };
+  }
+
+  function showCell(button, detail) {
+    const box = $("track-detail");
+    const same = !box.hidden && box.dataset.cell === button.getAttribute("aria-label");
+    document.querySelectorAll("#track .cell.picked").forEach((cell) => cell.classList.remove("picked"));
+    if (same) {
+      box.hidden = true;
+      return;
+    }
+    button.classList.add("picked");
+    box.dataset.cell = button.getAttribute("aria-label");
+    box.replaceChildren(el("p", { class: "track-detail-title" }, detail.title), ...detail.lines.map((line) => el("p", {}, line)));
+    box.hidden = false;
   }
 
   function celebrate(goal) {

@@ -487,9 +487,9 @@
       hobbies: ["golf", "travel", "music"],
       hobbyDetails: { travel: { travelStyle: "国内", travelWish: "北海道の富良野" }, music: { note: "昔弾いていたギターをもう一度" } },
       goals: [
-        { id: "W-902", title: "孫と北海道を旅する", category: "travel", asIs: "孫とゆっくり話せていない。何年も旅行していない", toBe: "夏休みに3泊して、一緒にラベンダー畑を歩く", excitement: 5, when: "1年以内に", step: 1, consultedAt: "", triedAt: "", reflection: "" },
-        { id: "W-901", title: "ゴルフで100を切る", category: "golf", asIs: "いつも105前後", toBe: "仲間の前で99を出す", excitement: 4, when: "今年のうちに", step: 3, consultedAt: "", triedAt: "12月1日", reflection: "" },
-        { id: "W-900", title: "ふるさとを訪ねる", category: "other", asIs: "", toBe: "", excitement: 3, when: "いつか", step: 4, consultedAt: "", triedAt: "", reflection: "同級生にも会えた。来年もまた行く" },
+        { id: "W-902", title: "孫と北海道を旅する", category: "travel", asIs: "孫とゆっくり話せていない。何年も旅行していない", toBe: "夏休みに3泊して、一緒にラベンダー畑を歩く", excitement: 5, when: "1年以内に", step: 1, createdAt: "2026年12月10日", consultedAt: "", triedAt: "", reflection: "" },
+        { id: "W-901", title: "ゴルフで100を切る", category: "golf", asIs: "いつも105前後", toBe: "仲間の前で99を出す", excitement: 4, when: "今年のうちに", step: 3, createdAt: "2026年11月20日", consultedAt: "2026年11月24日", triedAt: "2026年12月1日", reflection: "" },
+        { id: "W-900", title: "ふるさとを訪ねる", category: "other", asIs: "", toBe: "", excitement: 3, when: "いつか", step: 4, createdAt: "2026年10月5日", consultedAt: "", triedAt: "2026年11月3日", reflection: "同級生にも会えた。来年もまた行く" },
       ],
     });
   }

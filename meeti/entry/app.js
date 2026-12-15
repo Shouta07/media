@@ -45,7 +45,6 @@
   let view = "register";
 
   const PROFILE_KEYS = ["experience", "golfYears", "score", "nickname", "ageGroup"];
-  const PROFILE_LABELS = { experience: "コースに行く回数", golfYears: "ゴルフ歴", score: "平均スコアの目安", nickname: "呼び名", ageGroup: "年代" };
 
   function readUtm() {
     const params = new URLSearchParams(window.location.search);
@@ -116,17 +115,111 @@
     return !document.getElementById("consent-card").hidden;
   }
 
-  // 足りないところを1つだけ返す。1度に1つだけ伝える（journey.md の画面づくりの原則）
+  // 画面ごとの確かめ。足りなければ、その画面で1つだけ伝える（journey.md の画面づくりの原則）
+  const STEP_CHECKS = {
+    experience: (a) => (a.experience ? "" : "コースに行く回数を選んでください。"),
+    golfYears: (a) => (a.golfYears ? "" : "ゴルフ歴を選んでください。"),
+    score: (a) => (a.score ? "" : "平均スコアの目安を選んでください。"),
+    style: (a) => (a.style ? "" : "参加の形を選んでください。"),
+    pains: (a) => (a.pains.length || a.painsNote ? "" : "困っていることを1つ以上選んでください。"),
+    prefecture: (a) => (a.prefecture ? "" : "行きたい都道府県を選んでください。"),
+    days: (a) => (a.days.length || a.period ? "" : "行きたい時期を選ぶか、書いてください。"),
+    confirm: (a) => (consentNeeded() && !a.consent ? "個人情報の扱いへの同意にチェックを入れてください。" : ""),
+  };
+
+  // 送る前に、全部を確かめる。足りない画面の名前と文を返す
   function validate(a) {
-    if (consentNeeded() && !a.consent) return "個人情報の扱いへの同意にチェックを入れてください。";
-    if (!a.experience) return "コースに行く回数を選んでください。";
-    if (!a.golfYears) return "ゴルフ歴を選んでください。";
-    if (!a.score) return "平均スコアの目安を選んでください。";
-    if (!a.style) return "参加の形を選んでください。";
-    if (a.pains.length === 0 && !a.painsNote) return "困っていることを1つ以上選んでください。";
-    if (!a.prefecture) return "行きたい都道府県を選んでください。";
-    if (a.days.length === 0 && !a.period) return "行きたい時期を選ぶか、書いてください。";
-    return "";
+    for (const section of activeSteps()) {
+      const check = STEP_CHECKS[section.dataset.step];
+      const message = check ? check(a) : "";
+      if (message) return { step: section.dataset.step, message };
+    }
+    return null;
+  }
+
+  // ---- 1画面に1つずつ ----
+
+  let stepIndex = 0;
+  // 見直しの画面から「直す」で来たときは、次へで見直しの画面に戻る
+  let backToConfirm = false;
+
+  function activeSteps() {
+    // 2回目からの人は、プロフィールの画面（.profile-part）を出さない
+    return [...document.querySelectorAll("#form .step")].filter((section) => !section.classList.contains("skip"));
+  }
+
+  function showStep(index, { push = true } = {}) {
+    const steps = activeSteps();
+    stepIndex = Math.max(0, Math.min(index, steps.length - 1));
+    document.querySelectorAll("#form .step").forEach((section) => { section.hidden = section !== steps[stepIndex]; });
+    const current = steps[stepIndex];
+    const last = stepIndex === steps.length - 1;
+    if (last) renderConfirm();
+    document.getElementById("step-count").textContent = last ? "最後に、見直して登録します" : `${stepIndex + 1} / ${steps.length - 1} 問め`;
+    document.getElementById("step-bar").style.width = `${((stepIndex + 1) / steps.length) * 100}%`;
+    document.getElementById("step-back").hidden = stepIndex === 0;
+    document.getElementById("submit").textContent = last ? "この内容で登録する" : backToConfirm ? "見直しの画面に戻る" : "次へ";
+    showError("");
+    window.scrollTo(0, 0);
+    current.querySelector("h2").focus({ preventScroll: true });
+    // 端末の「戻る」でも、前の問いに戻れるようにする
+    if (push) history.pushState({ step: stepIndex }, "");
+  }
+
+  function goToStep(name) {
+    const index = activeSteps().findIndex((section) => section.dataset.step === name);
+    if (index >= 0) showStep(index);
+  }
+
+  function renderConfirm() {
+    const a = collect(document.getElementById("form"));
+    const dl = document.getElementById("confirm-list");
+    dl.replaceChildren();
+    const rows = [
+      ["experience", "コースに行く回数", a.experience],
+      ["golfYears", "ゴルフ歴", a.golfYears],
+      ["score", "平均スコアの目安", a.score],
+      ["style", "参加の形", a.style],
+      ["pains", "困っていること", a.pains.concat(a.painsNote || []).join("、")],
+      ["prefecture", "行きたい地域", [a.prefecture, a.area].filter(Boolean).join(" ")],
+      ["days", "行きたい時期", a.days.concat(a.period || []).join("、")],
+      ["budget", "1回の予算", a.budget || "答えない"],
+      ["me", "呼び名と年代", [a.nickname, a.ageGroup].filter(Boolean).join("、") || "答えない"],
+    ];
+    const shown = new Set(activeSteps().map((section) => section.dataset.step));
+    rows.forEach(([step, label, value]) => {
+      const dt = document.createElement("dt");
+      dt.textContent = label;
+      const dd = document.createElement("dd");
+      dd.textContent = value || "—";
+      // プロフィールの画面を出していない人は、プロフィールのページで直す
+      if (shown.has(step)) {
+        const edit = document.createElement("button");
+        edit.type = "button";
+        edit.className = "edit";
+        edit.textContent = "直す";
+        edit.addEventListener("click", () => { backToConfirm = true; goToStep(step); });
+        dd.append(edit);
+      }
+      dl.append(dt, dd);
+    });
+  }
+
+  function onNext() {
+    const steps = activeSteps();
+    const name = steps[stepIndex].dataset.step;
+    const check = STEP_CHECKS[name];
+    const message = check ? check(collect(document.getElementById("form"))) : "";
+    if (message) {
+      showError(message);
+      return;
+    }
+    if (backToConfirm) {
+      backToConfirm = false;
+      showStep(steps.length - 1);
+      return;
+    }
+    showStep(stepIndex + 1);
   }
 
   async function post(body) {
@@ -145,16 +238,24 @@
     const el = document.getElementById("error");
     el.textContent = message;
     el.hidden = !message;
-    if (message) el.scrollIntoView({ behavior: "smooth", block: "center" });
+    if (message) el.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }
 
   async function onSubmit(event) {
     event.preventDefault();
     const form = event.target;
+    // 最後の画面のほかでは、「次へ」として動く（文字の欄で改行キーを押したときも）
+    if (stepIndex < activeSteps().length - 1) {
+      onNext();
+      return;
+    }
     const answers = collect(form);
-    const message = validate(answers);
-    showError(message);
-    if (message) return;
+    const problem = validate(answers);
+    if (problem) {
+      if (problem.step !== "confirm") goToStep(problem.step);
+      showError(problem.message);
+      return;
+    }
 
     const button = document.getElementById("submit");
     const buttonText = button.textContent;
@@ -171,6 +272,7 @@
         }]).catch(() => {});
       }
       form.hidden = true;
+      document.getElementById("lead").hidden = true;
       document.getElementById("done").hidden = false;
       if (result.demo) {
         const pre = document.getElementById("demo-payload");
@@ -204,16 +306,6 @@
     });
   }
 
-  function hideAll(selector, hidden) {
-    document.querySelectorAll(selector).forEach((el) => { el.hidden = hidden; });
-  }
-
-  function renderSummary() {
-    const dl = document.getElementById("profile-summary-list");
-    dl.replaceChildren();
-    PROFILE_KEYS.forEach((key) => addRow(dl, PROFILE_LABELS[key], saved.profile[key]));
-  }
-
   // 前に同意していれば、聞き直さない。CONSENT_ASK_FROM より前の版の同意だけを聞き直す
   // 版は「2026-12-14c-draft」の形なので、末尾の -draft を外して文字の順で比べる
   function consentStillValid(version) {
@@ -221,23 +313,24 @@
     return Boolean(version) && base(version) >= base(config.CONSENT_ASK_FROM);
   }
 
-  // 前回までの内容に合わせて、フォームの見せ方を決める
+  // 前回までの内容に合わせて、どの画面を出すかを決める
   function applySaved(form) {
     const consented = consentStillValid(saved.consentVersion);
     document.getElementById("consent-card").hidden = consented;
-    if (!saved.profile) return;
-    const complete = ["experience", "golfYears", "score"].every((key) => saved.profile[key]);
-    if (!complete) {
-      // 前のページで登録して、足りない項目がある人には、プロフィールの欄を埋めて出す
-      fill(form, saved.profile);
-      if (saved.last) fill(form, saved.last);
-      return;
-    }
-    hideAll(".profile-part", true);
-    renderSummary();
-    document.getElementById("profile-summary").hidden = false;
     document.getElementById("consent-done").hidden = !consented;
-    if (saved.last) fill(form, saved.last);
+    if (saved.profile) {
+      const complete = ["experience", "golfYears", "score"].every((key) => saved.profile[key]);
+      // 前のページで登録して、足りない項目がある人には、プロフィールの画面を埋めて出す
+      if (complete) {
+        document.querySelectorAll(".profile-part").forEach((section) => section.classList.add("skip"));
+        document.getElementById("profile-link").hidden = false;
+      } else {
+        fill(form, saved.profile);
+      }
+      if (saved.last) fill(form, saved.last);
+    }
+    showStep(0, { push: false });
+    history.replaceState({ step: 0 }, "");
   }
 
   async function loadSaved(form) {
@@ -430,6 +523,16 @@
     renderChoices();
     const form = document.getElementById("form");
     form.addEventListener("submit", onSubmit);
+    // 戻るは、いつも1つ前の問いへ（「直す」から来たときも）
+    document.getElementById("step-back").addEventListener("click", () => {
+      backToConfirm = false;
+      showStep(stepIndex - 1);
+    });
+    window.addEventListener("popstate", (event) => {
+      if (view !== "register" || document.getElementById("form").hidden) return;
+      backToConfirm = false;
+      showStep(event.state && typeof event.state.step === "number" ? event.state.step : 0, { push: false });
+    });
     form.addEventListener("change", onFirstInput, { once: true });
     document.querySelectorAll(".close").forEach((button) => button.addEventListener("click", () => {
       if (!demo && window.liff.isInClient()) window.liff.closeWindow();

@@ -20,7 +20,6 @@
       <p id="demo-note" class="note" hidden>LINE につながない試しの形で開いています。送信はどこにも届きません。</p>
     </header>
 
-    <p id="loading" class="card" hidden>読み込んでいます…</p>
 
     <!-- 希望登録。1画面に1つずつ聞く（journey.md の画面づくりの原則 2）。順番と確かめ方は app.js の STEPS -->
     <form id="form" novalidate>
@@ -120,7 +119,7 @@
 
     <!-- 今の申し込み（?view=status で開く）。中身は app.js が作る -->
     <section id="status" hidden>
-      <p id="status-loading" class="card">読み込んでいます…</p>
+      <p id="status-failed" class="card" hidden>うまく読み込めませんでした。少し待ってから、トークのメニューからもう一度開いてください。</p>
       <div id="status-list"></div>
       <section id="status-empty" class="card" hidden>
         <p id="status-empty-text"></p>
@@ -132,15 +131,16 @@
 
     <!-- プロフィール（?view=profile）。好きなことと、やりたいことのすごろく。中身は note.js が作る -->
     <section id="note" hidden>
-      <p id="note-loading" class="card">読み込んでいます…</p>
       <div id="note-body" hidden>
         <section class="card stamp-card">
           <p id="note-hello" class="hello">わたしのノート</p>
           <div class="stamp-head">
-            <h2>あつめたスタンプ</h2>
-            <p class="stamp-count"><span id="stamp-total">0</span><small>こ</small></p>
+            <h2>わたしのすごろく</h2>
+            <p class="stamp-count"><span id="stamp-total">0</span><small>マス</small></p>
           </div>
-          <div id="stamp-grid" class="stamp-grid"></div>
+          <p id="track-where" class="track-where"></p>
+          <!-- スタートから、やりたいことのマスを進めるたびに1マス進む。中身は note.js の renderStamps が作る -->
+          <div id="track" class="track"></div>
           <p id="stamp-next" class="stamp-next"></p>
         </section>
 
@@ -201,7 +201,6 @@
 
     <!-- ラウンドのあとの3問（?view=after&plan=企画ID）。担当が終わった日のメッセージで送る。中身は app.js が作る -->
     <section id="after" hidden>
-      <p id="after-loading" class="card">読み込んでいます…</p>
       <form id="after-form" novalidate hidden>
         <p id="after-plan" class="note-plain"></p>
         <section class="card">
@@ -232,6 +231,19 @@
         <button type="button" class="close">トークに戻る</button>
       </section>
     </section>
+
+    <!-- 読み込みと保存の待ち時間。app.js の busy が出す -->
+    <div id="busy" class="busy" hidden>
+      <div class="busy-box" role="status" aria-live="polite">
+        <p class="busy-icon" aria-hidden="true">⏳</p>
+        <p id="busy-title" class="busy-title">読み込み中</p>
+        <div id="busy-track" class="busy-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-labelledby="busy-title">
+          <span id="busy-bar"></span>
+        </div>
+        <p class="busy-line"><span id="busy-label">つないでいます…</span><span id="busy-percent">0%</span></p>
+        <p class="busy-note">画面を閉じずに、そのままお待ちください。</p>
+      </div>
+    </div>
 
     <div id="toast" class="toast" role="status" hidden></div>
     <div id="celebrate" class="celebrate" role="dialog" aria-modal="true" aria-labelledby="celebrate-title" hidden>

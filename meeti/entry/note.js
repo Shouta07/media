@@ -130,24 +130,69 @@
     return data.goals.reduce((sum, goal) => sum + goal.step, 0);
   }
 
+  // すごろくの盤。スタートから、スタンプ1つで1マス進む。いまいるマスに「いまここ」のコマを置き、次のマスを光らせる。
+  // 1枚の盤は、スタートと11マス（11マスめがゴール）。4マスずつの段を、行って戻る形（へび形）に並べる。
+  // ゴールに着いたら、次の盤のスタートから始める。ゴールが先へ動かないようにする
+  const TRACK = 11;
+
   function renderStamps() {
     const total = totalStamps();
     $("stamp-total").textContent = String(total);
-    const grid = $("stamp-grid");
-    grid.replaceChildren();
-    const slots = Math.max(6, Math.ceil((total + 1) / 6) * 6);
     const earned = [];
     data.goals.slice().reverse().forEach((goal) => {
       for (let i = 0; i < goal.step; i++) earned.push(STEPS[i]);
     });
-    for (let i = 0; i < slots; i++) {
-      const step = earned[i];
-      grid.append(el("span", { class: step ? "stamp-slot earned" : "stamp-slot", "aria-hidden": "true" }, step ? step.icon : ""));
+    const sheet = Math.floor(total / TRACK);
+    const pos = total % TRACK;
+    const cells = [];
+    for (let n = 0; n <= TRACK; n++) cells.push(trackCell(n, pos, earned[sheet * TRACK + n - 1]));
+    const track = $("track");
+    track.replaceChildren();
+    for (let row = 0; row * 4 < cells.length; row++) {
+      track.append(el("div", { class: row % 2 ? "track-row rev" : "track-row", "aria-hidden": "true" }, cells.slice(row * 4, row * 4 + 4)));
     }
+    const board = sheet > 0 ? `${sheet + 1}枚めの盤の` : "";
+    $("track-where").textContent = total === 0
+      ? "いまはスタートにいます。やりたいことを書くと、1マス進みます。"
+      : pos === 0
+        ? `${sheet}枚めの盤のゴールに着きました。${sheet + 1}枚めのスタートから進みます。`
+        : `いま ${board}${pos}マスめにいます。ゴールまで、あと ${TRACK - pos}マスです。`;
+    track.setAttribute("aria-label", $("track-where").textContent);
     const open = data.goals.find((goal) => goal.step < 4);
     $("stamp-next").textContent = open
-      ? `次のスタンプ: 「${open.title}」を${STEPS[open.step].label}`
-      : data.goals.length ? "すべてのやりたいことが、かないました。次のやりたいことを書いてみましょう。" : "やりたいことを1つ書くと、最初のスタンプが押されます。";
+      ? `次のマス: 「${open.title}」を${STEPS[open.step].label}`
+      : data.goals.length ? "すべてのやりたいことが、かないました。次のやりたいことを書くと、また進めます。" : "次のマス: やりたいことを1つ書く";
+  }
+
+  function trackCell(n, pos, step) {
+    const classes = ["cell"];
+    let icon = "";
+    let label = String(n);
+    if (n === 0) {
+      classes.push("start");
+      icon = "🚩";
+      label = "スタート";
+    } else if (n <= pos) {
+      classes.push("earned");
+      icon = step ? step.icon : "✨";
+    } else if (n === TRACK) {
+      classes.push("goal");
+      icon = "🏁";
+      label = "ゴール";
+    }
+    if (n === pos + 1) {
+      classes.push("next");
+      if (n !== TRACK) {
+        icon = "👣";
+        label = "つぎ";
+      }
+    }
+    const here = n === pos;
+    if (here) classes.push("here");
+    return el("div", { class: classes.join(" ") },
+      el("span", { class: "cell-icon" }, icon),
+      el("span", { class: "cell-label" }, label),
+      here ? el("span", { class: "piece" }, "🧑 いまここ") : null);
   }
 
   function celebrate(goal) {
@@ -320,7 +365,7 @@
     const button = form.querySelector("button[type=submit]");
     button.disabled = true;
     try {
-      const result = ctx.demo ? { ok: true, goal: demoSave(goal) } : await ctx.post({ type: "goal_save", goal });
+      const result = await ctx.post({ type: "goal_save", goal }, () => ({ ok: true, goal: demoSave(goal) }));
       if (!result.ok) throw new Error(result.error);
       const index = data.goals.findIndex((g) => g.id === result.goal.id);
       if (index >= 0) data.goals[index] = result.goal;
@@ -343,7 +388,7 @@
     showNoteError("");
     if (!(await ensureConsent())) return;
     try {
-      const result = ctx.demo ? { ok: true, goal: demoStep(goal, action, note, share) } : await ctx.post({ type: "goal_step", id: goal.id, action, note, share: share === true });
+      const result = await ctx.post({ type: "goal_step", id: goal.id, action, note, share: share === true }, () => ({ ok: true, goal: demoStep(goal, action, note, share) }));
       if (!result.ok) throw new Error(result.error);
       if (action === "consult") {
         // トークに本人の発言として残し、担当がチャットで続きを話せるようにする
@@ -471,7 +516,7 @@
       showNoteError(message);
       return false;
     }
-    const result = ctx.demo ? { ok: true } : await ctx.post({ type: "profile_save", answers });
+    const result = await ctx.post({ type: "profile_save", answers }, { ok: true });
     if (!result.ok) throw new Error(result.error);
     data.profile = Object.assign(data.profile, answers);
     data.hobbies = answers.hobbies;
@@ -602,7 +647,6 @@
     document.querySelectorAll("#note-tabs [role=tab]").forEach((tab) => tab.addEventListener("click", () => showTab(tab.dataset.tab)));
     $("celebrate").querySelector("button").addEventListener("click", () => { $("celebrate").hidden = true; });
     showTab("goals");
-    $("note-loading").hidden = true;
     $("note-body").hidden = false;
   }
 

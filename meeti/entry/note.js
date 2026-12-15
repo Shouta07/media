@@ -16,12 +16,47 @@
   ];
   const OTHER = { id: "other", label: "その他", icon: "🌱" };
 
-  // 趣味ごとの詳しいこと。ゴルフは希望登録と同じ3つ（OPTIONS は app.js から受け取る）
-  const TRAVEL_FIELDS = [
-    { key: "travelStyle", label: "行きたいのは", type: "radio", options: ["国内", "海外", "どちらも"] },
-    { key: "travelFrequency", label: "旅行に行く回数", type: "radio", options: ["年に1回より少ない", "年に1〜2回", "年に3回以上"] },
-    { key: "travelWish", label: "行ってみたい場所", type: "text", placeholder: "例: 北海道の富良野、台湾" },
-  ];
+  // 趣味ごとの詳しいこと。選ぶ問いを2つと、書く欄を1つ。どれも任意。
+  // ゴルフは希望登録と同じ3つで、別に持つ（OPTIONS は app.js から受け取る）。
+  // 書く欄の key は、旅行のほかは note（前に「どんなふうに楽しみたいですか」で書いてもらったものを引き継ぐ）
+  // gas/Code.gs の HOBBY_FIELDS と同じ。変えたら両方を直す（make test で食い違いを確かめる）
+  const HOBBY_FIELDS = {
+    travel: [
+      { key: "travelStyle", label: "行きたいのは", type: "radio", options: ["国内", "海外", "どちらも"] },
+      { key: "travelFrequency", label: "旅行に行く回数", type: "radio", options: ["年に1回より少ない", "年に1〜2回", "年に3回以上"] },
+      { key: "travelWish", label: "行ってみたい場所", type: "text", placeholder: "例: 北海道の富良野、台湾" },
+    ],
+    gourmet: [
+      { key: "gourmetGenre", label: "好きなのは", type: "radio", options: ["和食", "洋食", "中華・アジア", "お酒と肴", "甘いもの", "なんでも"] },
+      { key: "gourmetStyle", label: "出かけ方", type: "radio", options: ["近くでふらっと", "遠くまで食べに行く", "どちらも"] },
+      { key: "note", label: "行ってみたいお店や土地", type: "text", placeholder: "例: 金沢でお寿司、地元の老舗のそば屋" },
+    ],
+    learning: [
+      { key: "learningTopic", label: "学びたいこと", type: "radio", options: ["語学", "歴史・文化", "スマホ・パソコン", "資格", "趣味の講座", "まだ決めていない"] },
+      { key: "learningStyle", label: "学び方", type: "radio", options: ["教室に通う", "オンラインで", "本や動画で自分で", "仲間と一緒に"] },
+      { key: "note", label: "学んで、やってみたいこと", type: "text", placeholder: "例: 英語で旅先の人と話したい" },
+    ],
+    music: [
+      { key: "musicStyle", label: "楽しみ方", type: "radio", options: ["聴く", "演奏する", "歌う", "いくつも"] },
+      { key: "musicGenre", label: "好きな音楽", type: "radio", options: ["歌謡曲・演歌", "ポップス・ロック", "ジャズ・クラシック", "民謡・和楽器", "いろいろ"] },
+      { key: "note", label: "やってみたいこと", type: "text", placeholder: "例: 昔弾いていたギターをもう一度" },
+    ],
+    craft: [
+      { key: "craftKind", label: "作りたいもの", type: "radio", options: ["木工・DIY", "陶芸", "手芸・編み物", "絵・書道", "料理・パン", "庭・野菜"] },
+      { key: "craftLevel", label: "これまで", type: "radio", options: ["これから始めたい", "ときどきやる", "長く続けている"] },
+      { key: "note", label: "作ってみたいもの", type: "text", placeholder: "例: 孫に木のおもちゃを作りたい" },
+    ],
+    health: [
+      { key: "healthKind", label: "体の動かし方", type: "radio", options: ["歩く・山歩き", "体操・ヨガ", "泳ぐ", "ジム", "ダンス", "まだ決めていない"] },
+      { key: "healthFrequency", label: "体を動かす回数", type: "radio", options: ["週に1回より少ない", "週に1〜2回", "週に3回以上"] },
+      { key: "note", label: "目指したいこと", type: "text", placeholder: "例: 富士山に登れる体力をつけたい" },
+    ],
+    family: [
+      { key: "familyWhat", label: "一緒にしたいこと", type: "radio", options: ["旅行", "食事", "一緒に趣味", "行事やお祝い", "家でゆっくり"] },
+      { key: "familyWish", label: "今より", type: "radio", options: ["会う回数を増やしたい", "一緒に出かけたい", "思い出を形に残したい", "いまのままで十分"] },
+      { key: "note", label: "思い描いていること", type: "text", placeholder: "例: 家族みんなで温泉に行きたい" },
+    ],
+  };
 
   // すごろくの4つのマス。ステップは、たまったスタンプの数
   const STEPS = [
@@ -49,7 +84,7 @@
       else if (key.startsWith("on")) node.addEventListener(key.slice(2), value);
       else node.setAttribute(key, value === true ? "" : value);
     });
-    children.flat().forEach((child) => {
+    children.flat(Infinity).forEach((child) => {
       if (child === null || child === undefined || child === false) return;
       node.append(child.nodeType ? child : document.createTextNode(String(child)));
     });
@@ -333,15 +368,16 @@
       el("p", { class: "sub-label" }, "ゴルフ歴"), choiceGroup("golfYears", opts.golfYears, "radio", data.profile.golfYears),
       el("p", { class: "sub-label" }, "18ホールの平均スコアの目安"), choiceGroup("score", opts.score, "radio", data.profile.score));
 
-    const travel = data.hobbyDetails.travel || {};
-    $("detail-travel").append(el("h3", {}, "🧳 旅行のこと"), TRAVEL_FIELDS.map((f) => f.type === "radio"
-      ? [el("p", { class: "sub-label" }, f.label), choiceGroup(f.key, f.options, "radio", travel[f.key] || "")]
-      : el("label", { class: "text" }, f.label, el("input", { type: "text", name: f.key, maxlength: "100", placeholder: f.placeholder, value: travel[f.key] || "" }))));
-
-    const notes = $("detail-notes");
-    HOBBIES.filter((h) => !["golf", "travel"].includes(h.id)).forEach((h) => {
-      notes.append(el("label", { class: "text hobby-note", "data-hobby": h.id }, `${h.icon} ${h.label}で、どんなふうに楽しみたいですか`,
-        el("input", { type: "text", name: `note-${h.id}`, maxlength: "100", value: (data.hobbyDetails[h.id] || {}).note || "" })));
+    // ゴルフのほかの趣味は、HOBBY_FIELDS から1枚ずつカードを作る。名前は「趣味-項目」にして、趣味どうしで重ならないようにする
+    const details = $("detail-hobbies");
+    HOBBIES.filter((h) => HOBBY_FIELDS[h.id]).forEach((h) => {
+      const saved = data.hobbyDetails[h.id] || {};
+      details.append(el("section", { class: "card hobby-detail", "data-hobby": h.id, hidden: true },
+        el("h3", {}, `${h.icon} ${h.label}のこと`),
+        el("p", { class: "note-plain" }, "どれも任意です。答えたものだけ、企画や仲間選びに使います。"),
+        HOBBY_FIELDS[h.id].map((f) => f.type === "radio"
+          ? [el("p", { class: "sub-label" }, f.label), choiceGroup(`${h.id}-${f.key}`, f.options, "radio", saved[f.key] || "")]
+          : el("label", { class: "text" }, f.label, el("input", { type: "text", name: `${h.id}-${f.key}`, maxlength: "100", placeholder: f.placeholder, value: saved[f.key] || "" })))));
     });
 
     form.elements.nickname.value = data.profile.nickname || "";
@@ -359,9 +395,7 @@
   function renderDetails() {
     const chosen = chosenHobbies();
     $("detail-golf").hidden = !chosen.includes("golf");
-    $("detail-travel").hidden = !chosen.includes("travel");
-    document.querySelectorAll(".hobby-note").forEach((n) => { n.hidden = !chosen.includes(n.dataset.hobby); });
-    $("detail-notes").hidden = !document.querySelector(".hobby-note:not([hidden])");
+    document.querySelectorAll(".hobby-detail").forEach((card) => { card.hidden = !chosen.includes(card.dataset.hobby); });
   }
 
   function collectProfile() {
@@ -369,8 +403,9 @@
     const value = (name) => { const f = form.querySelector(`[name="${name}"]:checked`) || form.querySelector(`input[type=text][name="${name}"], select[name="${name}"]`); return f ? f.value.trim() : ""; };
     const hobbies = chosenHobbies();
     const details = {};
-    if (hobbies.includes("travel")) details.travel = { travelStyle: value("travelStyle"), travelFrequency: value("travelFrequency"), travelWish: value("travelWish") };
-    hobbies.filter((id) => !["golf", "travel"].includes(id)).forEach((id) => { details[id] = { note: value(`note-${id}`) }; });
+    hobbies.filter((id) => HOBBY_FIELDS[id]).forEach((id) => {
+      details[id] = Object.fromEntries(HOBBY_FIELDS[id].map((f) => [f.key, value(`${id}-${f.key}`)]));
+    });
     const other = $("hobby-other").value.trim();
     if (other) details.other = { note: other };
     return {

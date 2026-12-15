@@ -67,6 +67,15 @@
   ];
   const WHEN = ["今年のうちに", "1年以内に", "2〜3年のうちに", "いつか"];
   const IDEAS = ["孫と旅行に行く", "昔の仲間に会いに行く", "楽器をもう一度弾く", "夫婦で温泉に行く", "ふるさとを訪ねる", "ゴルフで100を切る"];
+  // 希望登録で選んだ「ゴルフで、いつかかなえたいこと」を、やりたいことの例の先頭に出す
+  const DREAM_IDEAS = {
+    "家族（子ども・孫）と回る": "子どもや孫と一緒にゴルフを回る",
+    "憧れのコースで回る": "憧れのコースで回る",
+    "仲間とゴルフ旅行に行く": "仲間とゴルフ旅行に行く",
+    "海外でプレーする": "海外のコースでプレーする",
+    "エージシュートを出す": "エージシュートを出す",
+    "スコアの目標を達成する": "ゴルフでスコアの目標を達成する",
+  };
 
   let ctx = null;
   let data = null;
@@ -256,7 +265,10 @@
 
   function buildGoalForm() {
     const form = $("goal-form");
-    const ideas = el("div", { class: "ideas" }, IDEAS.map((idea) => el("button", {
+    const fromDream = (data.future.golfDream || []).map((d) => DREAM_IDEAS[d]).filter(Boolean)
+      .concat(data.future.golfDreamNote ? [data.future.golfDreamNote] : []);
+    const list = fromDream.concat(IDEAS.filter((idea) => !fromDream.includes(idea)));
+    const ideas = el("div", { class: "ideas" }, list.map((idea) => el("button", {
       type: "button", class: "idea", onclick: () => { form.elements.title.value = idea; },
     }, idea)));
     const categories = el("div", { class: "chips" }, HOBBIES.concat(OTHER).map((h) => el("label", { class: "chip" },
@@ -366,7 +378,18 @@
       el("h3", {}, "⛳ ゴルフのこと"),
       el("p", { class: "sub-label" }, "コースに行く回数"), choiceGroup("experience", opts.experience, "radio", data.profile.experience),
       el("p", { class: "sub-label" }, "ゴルフ歴"), choiceGroup("golfYears", opts.golfYears, "radio", data.profile.golfYears),
-      el("p", { class: "sub-label" }, "18ホールの平均スコアの目安"), choiceGroup("score", opts.score, "radio", data.profile.score));
+      el("p", { class: "sub-label" }, "18ホールの平均スコアの目安"), choiceGroup("score", opts.score, "radio", data.profile.score),
+      el("p", { class: "sub-label" }, "何歳までゴルフを続けたいですか"), choiceGroup("golfUntil", opts.golfUntil, "radio", data.future.golfUntil || ""),
+      el("p", { class: "sub-label" }, "今のプレーに近いもの"), choiceGroup("playStyle", opts.playStyle, "radio", data.future.playStyle || ""),
+      el("p", { class: "sub-label" }, "ゴルフで、いつかかなえたいこと（いくつでも）"), choiceGroup("golfDream", opts.golfDream, "checkbox", data.future.golfDream || []),
+      el("label", { class: "text" }, "ほかにあれば", el("input", { type: "text", name: "golfDreamNote", maxlength: "100", value: data.future.golfDreamNote || "" })),
+      el("p", { class: "sub-label" }, "一緒に回ってみたい人（いくつでも）"), choiceGroup("companions", opts.companions, "checkbox", data.future.companions || []));
+
+    // わたしのこと: お金の目安と、この1年の変化。どちらも任意（Notion「決定事項」の案、山頂で効く問い）
+    $("me-more").append(
+      el("p", { class: "note-plain" }, "どちらも任意です。答えていただくと、無理のない企画や、お祝いの企画のご提案に使います。"),
+      el("p", { class: "sub-label" }, "趣味やお出かけに使う、1年のお金の目安"), choiceGroup("yearlyBudget", opts.yearlyBudget, "radio", data.future.yearlyBudget || ""),
+      el("p", { class: "sub-label" }, "この1年であったこと（いくつでも）"), choiceGroup("lifeEvents", opts.lifeEvents, "checkbox", data.future.lifeEvents || []));
 
     // ゴルフのほかの趣味は、HOBBY_FIELDS から1枚ずつカードを作る。名前は「趣味-項目」にして、趣味どうしで重ならないようにする
     const details = $("detail-hobbies");
@@ -412,7 +435,15 @@
     });
     const other = $("hobby-other").value.trim();
     if (other) details.other = { note: other };
+    const many = (name) => [...form.querySelectorAll(`[name="${name}"]:checked`)].map((i) => i.value);
     return {
+      golfUntil: value("golfUntil"),
+      playStyle: value("playStyle"),
+      golfDream: many("golfDream"),
+      golfDreamNote: value("golfDreamNote"),
+      companions: many("companions"),
+      yearlyBudget: value("yearlyBudget"),
+      lifeEvents: many("lifeEvents"),
       nickname: value("nickname"),
       ageGroup: value("ageGroup"),
       experience: value("experience"),
@@ -445,6 +476,10 @@
     data.profile = Object.assign(data.profile, answers);
     data.hobbies = answers.hobbies;
     data.hobbyDetails = answers.hobbyDetails;
+    data.future = Object.assign({}, data.future, {
+      golfUntil: answers.golfUntil, playStyle: answers.playStyle, golfDream: answers.golfDream, golfDreamNote: answers.golfDreamNote,
+      companions: answers.companions, yearlyBudget: answers.yearlyBudget, lifeEvents: answers.lifeEvents,
+    });
     return true;
   }
 
@@ -549,6 +584,7 @@
       profile: Object.assign({ nickname: "", ageGroup: "", experience: "", golfYears: "", score: "" }, d.profile || {}),
       hobbies: d.hobbies || [],
       hobbyDetails: d.hobbyDetails || {},
+      future: d.future || {},
       goals: d.goals || [],
     };
     consented = ctx.consentStillValid(d.consentVersion);

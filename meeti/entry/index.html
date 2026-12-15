@@ -16,7 +16,7 @@
     <header>
       <p class="brand">meeti</p>
       <h1 id="title">ゴルフの希望を登録する</h1>
-      <p id="lead" class="lead">1つずつ答えて「次へ」を押してください。1分ほどで終わります。</p>
+      <p id="lead" class="lead">1つずつ答えて「次へ」を押してください。2分ほどで終わります。</p>
       <p id="demo-note" class="note" hidden>LINE につながない試しの形で開いています。送信はどこにも届きません。</p>
     </header>
 
@@ -44,9 +44,28 @@
         <div class="choices" data-name="score" data-type="radio"></div>
       </section>
 
+      <section class="card step profile-part" data-step="future">
+        <h2 tabindex="-1">これからのゴルフ</h2>
+        <p class="sub-label">何歳までゴルフを続けたいですか</p>
+        <div class="choices" data-name="golfUntil" data-type="radio"></div>
+        <p class="sub-label">今のプレーに近いもの</p>
+        <div class="choices" data-name="playStyle" data-type="radio"></div>
+      </section>
+
+      <section class="card step profile-part" data-step="dream">
+        <h2 tabindex="-1">ゴルフで、いつかかなえたいこと<small>いくつでも</small></h2>
+        <div class="choices" data-name="golfDream" data-type="checkbox"></div>
+        <label class="text">ほかにあれば<small>任意</small><input type="text" name="golfDreamNote" maxlength="100" placeholder="例: 息子と父の日に回る"></label>
+      </section>
+
       <section class="card step request-part" data-step="style">
         <h2 tabindex="-1">参加の形</h2>
         <div class="choices" data-name="style" data-type="radio"></div>
+      </section>
+
+      <section class="card step profile-part" data-step="companions">
+        <h2 tabindex="-1">一緒に回ってみたい人<small>いくつでも</small></h2>
+        <div class="choices" data-name="companions" data-type="checkbox"></div>
       </section>
 
       <section class="card step request-part" data-step="pains">
@@ -168,12 +187,50 @@
               <label class="text">呼び名<small>本名でなくて大丈夫です</small><input type="text" name="nickname" maxlength="30"></label>
               <label class="text">年代<select name="ageGroup"></select></label>
             </section>
+            <section class="card">
+              <h2>これからのこと<small>任意</small></h2>
+              <div id="me-more"></div>
+            </section>
             <button type="submit">保存する</button>
           </div>
         </form>
 
         <button type="button" class="close secondary">トークに戻る</button>
       </div>
+    </section>
+
+    <!-- ラウンドのあとの3問（?view=after&plan=企画ID）。担当が終わった日のメッセージで送る。中身は app.js が作る -->
+    <section id="after" hidden>
+      <p id="after-loading" class="card">読み込んでいます…</p>
+      <form id="after-form" novalidate hidden>
+        <p id="after-plan" class="note-plain"></p>
+        <section class="card">
+          <h2>今日のゴルフは、いかがでしたか</h2>
+          <div class="choices" id="after-fun"></div>
+        </section>
+        <section class="card" id="after-members-card">
+          <h2>また一緒に回りたい人<small>いくつでも・任意</small></h2>
+          <div class="choices" id="after-members"></div>
+          <p class="note-plain">選んだことは、相手には知らせません。お互いに選んだときは、次の組で一緒になりやすくします。</p>
+        </section>
+        <section class="card">
+          <h2>次にやってみたいこと</h2>
+          <div class="choices" data-name="nextWish" data-type="radio"></div>
+          <label class="text">ひとこと<small>任意</small><textarea name="note" rows="3" maxlength="300" placeholder="例: 同じ組の方が優しくて安心できた"></textarea></label>
+        </section>
+        <p id="after-error" class="error" role="alert" hidden></p>
+        <button type="submit">送る</button>
+      </form>
+      <section id="after-done" class="card done" hidden>
+        <h2 id="after-done-title">ありがとうございました</h2>
+        <p>いただいた答えは、次の企画づくりに生かします。</p>
+        <a class="button secondary" href="./?view=profile">やりたいことを書く</a>
+        <button type="button" class="close">トークに戻る</button>
+      </section>
+      <section id="after-missing" class="card" hidden>
+        <p>このゴルフのふりかえりが見つかりませんでした。お手数ですが、トークでお知らせください。</p>
+        <button type="button" class="close">トークに戻る</button>
+      </section>
     </section>
 
     <div id="toast" class="toast" role="status" hidden></div>

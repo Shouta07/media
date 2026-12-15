@@ -13,6 +13,16 @@
     days: ["平日", "土日祝"],
     budget: ["1万円まで", "1〜2万円", "2〜3万円", "3万円より上", "まだ分からない"],
     ageGroup: ["", "40代以下", "50代", "60代", "70代", "80代以上"],
+    // 10年後の山頂で効くことを、ゴルフの言葉で聞く（gas/Code.gs の OPTIONS と同じ）
+    golfUntil: ["70歳くらいまで", "75歳くらいまで", "80歳くらいまで", "85歳より先も", "考えたことがない"],
+    playStyle: ["18ホールを歩いて回れる", "カートがあれば18ホール回れる", "ハーフ（9ホール）がちょうどよい", "今は練習場が中心"],
+    golfDream: ["家族（子ども・孫）と回る", "憧れのコースで回る", "仲間とゴルフ旅行に行く", "海外でプレーする", "エージシュートを出す", "スコアの目標を達成する", "特にない"],
+    companions: ["家族（子ども・孫）", "昔のゴルフ仲間", "同じくらいの腕前の新しい仲間", "ひとりで気楽に"],
+    // プロフィール（note.js）でだけ、任意で聞く
+    yearlyBudget: ["10万円まで", "10〜30万円", "30〜50万円", "50〜100万円", "100万円より上", "答えない"],
+    lifeEvents: ["定年・退職した", "仕事を減らした", "孫が生まれた", "子どもが独立した", "引っ越した", "親の介護や相続がひと段落した", "特にない"],
+    // ラウンドのあとのふりかえり（?view=after）
+    nextWish: ["同じ仲間でまた回りたい", "別のコースに行ってみたい", "ゴルフ旅行に行きたい", "上達したい", "しばらく休みたい"],
   };
 
   const PREFECTURES = ["", "北海道", "青森県", "岩手県", "宮城県", "秋田県", "山形県", "福島県", "茨城県", "栃木県", "群馬県",
@@ -25,7 +35,7 @@
   const CONSENT_TEXT = [
     "運営はバイタリティデザイン合同会社です。",
     "ご登録の内容（ゴルフ歴と平均スコアの目安を含みます）と、LINE のお名前と、LINE が割り振る番号を記録します。",
-    "プロフィールに好きなことや、やりたいことと、その進み具合を書いてくださったときは、それも記録します。",
+    "プロフィールに書いてくださったこと（好きなこと、やりたいことと進み具合、趣味に使うお金の目安、暮らしの変化など）と、ゴルフのあとのふりかえりも記録します。",
     "企画のご提案と、やりたいことの計画と実行のお手伝いと、ご連絡と、サービスの改善のためだけに使います。",
     "記録を見られるのは、運営の2人だけです。",
     "かなったやりたいことを「仲間にも見せる」と選んだときだけ、呼び名とその中身を、ほかの会員へのお便りに載せます。",
@@ -41,10 +51,9 @@
   let idToken = null;
   let started = false;
   // 受け口から読んだ、前回までの内容。profile が null なら初めての人
-  let saved = { profile: null, consentVersion: "", last: null };
+  let saved = { profile: null, consentVersion: "", last: null, future: {} };
   let view = "register";
 
-  const PROFILE_KEYS = ["experience", "golfYears", "score", "nickname", "ageGroup"];
 
   function readUtm() {
     const params = new URLSearchParams(window.location.search);
@@ -54,7 +63,7 @@
   }
 
   function renderChoices() {
-    document.querySelectorAll(".choices").forEach((box) => {
+    document.querySelectorAll(".choices[data-name]").forEach((box) => {
       const name = box.dataset.name;
       const type = box.dataset.type;
       OPTIONS[name].forEach((value) => {
@@ -104,10 +113,17 @@
       budget: data.get("budget") || "",
       nickname: (data.get("nickname") || "").trim(),
       ageGroup: data.get("ageGroup") || "",
+      golfUntil: data.get("golfUntil") || "",
+      playStyle: data.get("playStyle") || "",
+      golfDream: data.getAll("golfDream"),
+      golfDreamNote: (data.get("golfDreamNote") || "").trim(),
+      companions: data.getAll("companions"),
       consent: data.get("consent") === "on",
     };
-    // プロフィールの欄を出していないときは、前回のプロフィールを使う
-    if (saved.profile && view === "register") PROFILE_KEYS.forEach((key) => { answers[key] = saved.profile[key] || ""; });
+    // 出していないプロフィールの画面の分は、前回の答えを使う
+    activeSkipped().forEach((step) => {
+      (STEP_KEYS[step] || []).forEach((key) => { answers[key] = savedValue(key); });
+    });
     return answers;
   }
 
@@ -120,6 +136,9 @@
     experience: (a) => (a.experience ? "" : "コースに行く回数を選んでください。"),
     golfYears: (a) => (a.golfYears ? "" : "ゴルフ歴を選んでください。"),
     score: (a) => (a.score ? "" : "平均スコアの目安を選んでください。"),
+    future: (a) => (!a.golfUntil ? "何歳までゴルフを続けたいかを選んでください。" : !a.playStyle ? "今のプレーに近いものを選んでください。" : ""),
+    dream: (a) => (a.golfDream.length || a.golfDreamNote ? "" : "かなえたいことを1つ以上選ぶか、書いてください（「特にない」も選べます）。"),
+    companions: (a) => (a.companions.length ? "" : "一緒に回ってみたい人を1つ以上選んでください。"),
     style: (a) => (a.style ? "" : "参加の形を選んでください。"),
     pains: (a) => (a.pains.length || a.painsNote ? "" : "困っていることを1つ以上選んでください。"),
     prefecture: (a) => (a.prefecture ? "" : "行きたい都道府県を選んでください。"),
@@ -143,9 +162,25 @@
   // 見直しの画面から「直す」で来たときは、次へで見直しの画面に戻る
   let backToConfirm = false;
 
+  // プロフィールの画面ごとの項目。前に全部答えてある画面は、2回目から出さない
+  const STEP_KEYS = {
+    experience: ["experience"], golfYears: ["golfYears"], score: ["score"],
+    future: ["golfUntil", "playStyle"], dream: ["golfDream", "golfDreamNote"], companions: ["companions"],
+    me: ["nickname", "ageGroup"],
+  };
+
+  function savedValue(key) {
+    const future = saved.future || {};
+    if (key in future) return future[key];
+    return (saved.profile || {})[key] || "";
+  }
+
   function activeSteps() {
-    // 2回目からの人は、プロフィールの画面（.profile-part）を出さない
     return [...document.querySelectorAll("#form .step")].filter((section) => !section.classList.contains("skip"));
+  }
+
+  function activeSkipped() {
+    return [...document.querySelectorAll("#form .step.skip")].map((section) => section.dataset.step);
   }
 
   function showStep(index, { push = true } = {}) {
@@ -179,7 +214,10 @@
       ["experience", "コースに行く回数", a.experience],
       ["golfYears", "ゴルフ歴", a.golfYears],
       ["score", "平均スコアの目安", a.score],
+      ["future", "続けたい年齢とプレー", [a.golfUntil, a.playStyle].filter(Boolean).join("、")],
+      ["dream", "いつかかなえたいこと", a.golfDream.concat(a.golfDreamNote || []).join("、")],
       ["style", "参加の形", a.style],
+      ["companions", "一緒に回ってみたい人", a.companions.join("、")],
       ["pains", "困っていること", a.pains.concat(a.painsNote || []).join("、")],
       ["prefecture", "行きたい地域", [a.prefecture, a.area].filter(Boolean).join(" ")],
       ["days", "行きたい時期", a.days.concat(a.period || []).join("、")],
@@ -319,14 +357,22 @@
     document.getElementById("consent-card").hidden = consented;
     document.getElementById("consent-done").hidden = !consented;
     if (saved.profile) {
-      const complete = ["experience", "golfYears", "score"].every((key) => saved.profile[key]);
-      // 前のページで登録して、足りない項目がある人には、プロフィールの画面を埋めて出す
-      if (complete) {
-        document.querySelectorAll(".profile-part").forEach((section) => section.classList.add("skip"));
-        document.getElementById("profile-link").hidden = false;
-      } else {
-        fill(form, saved.profile);
-      }
+      // 前に答えてあるプロフィールの画面は飛ばす。足りない画面（あとから足した問いなど）だけを出す
+      const answered = (key) => {
+        const v = savedValue(key);
+        return Array.isArray(v) ? v.length > 0 : Boolean(v);
+      };
+      document.querySelectorAll(".profile-part").forEach((section) => {
+        const keys = STEP_KEYS[section.dataset.step] || [];
+        // 呼び名と年代は任意なので、2回目からは聞かない。かなえたいことは、選んだか書いたかのどちらかでよい
+        const done = section.dataset.step === "me" || (section.dataset.step === "dream"
+          ? answered("golfDream") || answered("golfDreamNote")
+          : keys.every(answered));
+        section.classList.toggle("skip", done);
+      });
+      document.getElementById("profile-link").hidden = false;
+      fill(form, saved.profile);
+      fill(form, saved.future || {});
       if (saved.last) fill(form, saved.last);
     }
     showStep(0, { push: false });
@@ -339,7 +385,7 @@
     loading.hidden = false;
     try {
       const result = demo ? demoSaved() : await post({ type: "profile_get" });
-      if (result.ok) saved = { profile: result.profile || null, consentVersion: result.consentVersion || "", last: result.last || null };
+      if (result.ok) saved = { profile: result.profile || null, consentVersion: result.consentVersion || "", last: result.last || null, future: result.future || {} };
     } catch (err) {
       // 読めないときは、初めての人と同じく全部の欄を出す
     }
@@ -348,10 +394,13 @@
     form.hidden = false;
   }
 
-  // 試しの形で、2回目の人を見るときは ?demo=returning を付ける
+  // 試しの形で、2回目の人を見るときは ?demo=returning を付ける。
+  // 問いを足す前に登録した人（これからのことが空）は ?demo=before
   function demoSaved() {
-    if (new URLSearchParams(window.location.search).get("demo") !== "returning") return { ok: true };
+    const kind = new URLSearchParams(window.location.search).get("demo");
+    if (kind !== "returning" && kind !== "before") return { ok: true };
     return {
+      future: kind === "before" ? {} : { golfUntil: "80歳くらいまで", playStyle: "カートがあれば18ホール回れる", golfDream: ["家族（子ども・孫）と回る"], golfDreamNote: "", companions: ["昔のゴルフ仲間"] },
       ok: true,
       consentVersion: config.CONSENT_VERSION,
       profile: { experience: "年に数回", golfYears: "5〜9年", score: "100〜109", nickname: "たろう", ageGroup: "60代" },
@@ -511,6 +560,108 @@
     }
   }
 
+  // ---- ラウンドのあとの3問 ----
+
+  const FUN = [[5, "とても楽しかった"], [4, "楽しかった"], [3, "ふつう"], [2, "あまり楽しめなかった"], [1, "楽しめなかった"]];
+
+  function choice(type, name, value, text) {
+    const label = document.createElement("label");
+    label.className = "choice";
+    const input = document.createElement("input");
+    input.type = type;
+    input.name = name;
+    input.value = value;
+    label.append(input, document.createTextNode(text));
+    return label;
+  }
+
+  function setupAfterView() {
+    view = "after";
+    document.title = "ゴルフのふりかえり | meeti";
+    document.getElementById("title").textContent = "ゴルフのふりかえり";
+    document.getElementById("lead").textContent = "3つだけ教えてください。30秒ほどで終わります。";
+    document.getElementById("form").hidden = true;
+    document.getElementById("after").hidden = false;
+  }
+
+  function planParam() {
+    const params = new URLSearchParams(window.location.search);
+    const state = new URLSearchParams((params.get("liff.state") || "").replace(/^[^?]*\?/, ""));
+    return (params.get("plan") || state.get("plan") || "").slice(0, 30);
+  }
+
+  async function showAfter() {
+    const plan = planParam();
+    let result = { ok: false };
+    try {
+      result = demo ? DEMO_AFTER : await post({ type: "after_get", plan });
+    } catch (err) {
+      // 読めないときは、見つからない形で出す
+    }
+    document.getElementById("after-loading").hidden = true;
+    if (!result.ok || !result.found) {
+      document.getElementById("after-missing").hidden = false;
+      return;
+    }
+    if (result.answered) {
+      document.getElementById("after-done-title").textContent = "もう答えていただいています。ありがとうございました";
+      document.getElementById("after-done").hidden = false;
+      return;
+    }
+    document.getElementById("after-plan").textContent = [result.plan.date, result.plan.course].filter(Boolean).join("　");
+    const fun = document.getElementById("after-fun");
+    FUN.forEach(([value, text]) => fun.append(choice("radio", "fun", String(value), text)));
+    const members = document.getElementById("after-members");
+    result.members.forEach((m) => members.append(choice("checkbox", "again", m.id, m.name)));
+    document.getElementById("after-members-card").hidden = result.members.length === 0;
+    const form = document.getElementById("after-form");
+    form.hidden = false;
+    form.addEventListener("submit", (event) => onAfterSubmit(event, plan));
+  }
+
+  async function onAfterSubmit(event, plan) {
+    event.preventDefault();
+    const form = event.target;
+    const data = new FormData(form);
+    const answers = {
+      fun: Number(data.get("fun") || 0),
+      again: data.getAll("again"),
+      nextWish: data.get("nextWish") || "",
+      note: (data.get("note") || "").trim(),
+    };
+    const error = document.getElementById("after-error");
+    const message = !answers.fun ? "今日のゴルフがいかがだったかを選んでください。" : !answers.nextWish ? "次にやってみたいことを選んでください。" : "";
+    error.textContent = message;
+    error.hidden = !message;
+    if (message) {
+      error.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      return;
+    }
+    const button = form.querySelector("button[type=submit]");
+    button.disabled = true;
+    button.textContent = "送っています…";
+    try {
+      const result = await post({ type: "after_save", plan, answers });
+      if (!result.ok) throw new Error(result.error || "送れませんでした");
+      form.hidden = true;
+      document.getElementById("after-done").hidden = false;
+      window.scrollTo(0, 0);
+    } catch (err) {
+      error.textContent = "うまく送れませんでした。少し待ってから、もう一度押してください。";
+      error.hidden = false;
+      button.disabled = false;
+      button.textContent = "送る";
+    }
+  }
+
+  const DEMO_AFTER = {
+    ok: true,
+    found: true,
+    answered: false,
+    plan: { id: "P-001", date: "2027年1月20日", course: "（例）〇〇カントリークラブ" },
+    members: [{ id: "G-002", name: "はなこ" }, { id: "G-003", name: "けん" }, { id: "G-004", name: "同じ組の方" }],
+  };
+
   function setupStatusView() {
     document.title = "今の申し込み | meeti";
     document.getElementById("title").textContent = "今の申し込み";
@@ -546,10 +697,13 @@
     if (isStatus) setupStatusView();
     const isNote = viewOf("profile");
     if (isNote) setupNoteView();
+    const isAfter = viewOf("after");
+    if (isAfter) setupAfterView();
     if (demo) {
       document.getElementById("demo-note").hidden = false;
       if (isStatus) showStatus();
       else if (isNote) showNote();
+      else if (isAfter) showAfter();
       else loadSaved(form);
       return;
     }
@@ -567,6 +721,10 @@
     }
     if (isNote) {
       showNote();
+      return;
+    }
+    if (isAfter) {
+      showAfter();
       return;
     }
     await loadSaved(form);

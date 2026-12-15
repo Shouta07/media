@@ -260,16 +260,91 @@
     showStep(stepIndex + 1);
   }
 
-  async function post(body) {
+  // ---- 待ち時間の見える化 ----
+  // 受け口（Apps Script とスプレッドシート）への読み書きは、数秒かかる。
+  // 止まって見えないよう、進み具合のバーと「％」と、いまの段階の言葉を出す。
+  // 本当の進み具合は分からないので、時間とともに 95％ まで近づけ、返事が来たら 100％ にする
+  const READ_TYPES = ["profile_get", "status", "after_get"];
+  const PHASES = {
+    read: ["つないでいます", "記録を読み込んでいます", "もうすぐです"],
+    save: ["つないでいます", "記録に書き込んでいます", "もうすぐです"],
+  };
+
+  const busy = (function () {
+    let timer = null;
+    let percent = 0;
+    let kind = "read";
+    const box = () => document.getElementById("busy");
+    function draw() {
+      const shown = Math.floor(percent);
+      const phases = PHASES[kind];
+      document.getElementById("busy-label").textContent =
+        shown >= 100 ? "できました" : phases[percent < 30 ? 0 : percent < 75 ? 1 : 2] + "…";
+      document.getElementById("busy-percent").textContent = `${shown}%`;
+      document.getElementById("busy-bar").style.width = `${shown}%`;
+      document.getElementById("busy-track").setAttribute("aria-valuenow", String(shown));
+    }
+    function start(nextKind) {
+      kind = nextKind;
+      percent = 0;
+      document.getElementById("busy-title").textContent = kind === "read" ? "読み込み中" : "保存中";
+      box().hidden = false;
+      draw();
+      clearInterval(timer);
+      timer = setInterval(() => {
+        percent += (95 - percent) * 0.06;
+        draw();
+      }, 100);
+    }
+    async function finish() {
+      clearInterval(timer);
+      percent = 100;
+      draw();
+      await sleep(350);
+      box().hidden = true;
+    }
+    function stop() {
+      clearInterval(timer);
+      box().hidden = true;
+    }
+    async function run(nextKind, work) {
+      start(nextKind);
+      try {
+        const result = await work();
+        await finish();
+        return result;
+      } catch (err) {
+        stop();
+        throw err;
+      }
+    }
+    return { run };
+  })();
+
+  function sleep(ms) {
+    return new Promise((resolve) => setTimeout(resolve, ms));
+  }
+
+  // 受け口に送る。計測のほかは、待ち時間のバーを出す。
+  // 試しの形では送らず、少し待ってから demoResult（関数か値）を返す
+  async function post(body, demoResult) {
     const payload = Object.assign({ idToken, utm: readUtm(), consentVersion: config.CONSENT_VERSION, consentAskFrom: config.CONSENT_ASK_FROM }, body);
-    if (demo || !config.ENDPOINT) return { ok: true, demo: true, payload };
-    // text/plain にして、Apps Script への送信で事前の確認（CORS のプリフライト）を起こさない
-    const res = await fetch(config.ENDPOINT, {
-      method: "POST",
-      headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify(payload),
-    });
-    return res.json();
+    const send = async () => {
+      if (demo || !config.ENDPOINT) {
+        if (body.type !== "event") await sleep(1200);
+        const value = typeof demoResult === "function" ? demoResult() : demoResult;
+        return value || { ok: true, demo: true, payload };
+      }
+      // text/plain にして、Apps Script への送信で事前の確認（CORS のプリフライト）を起こさない
+      const res = await fetch(config.ENDPOINT, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload),
+      });
+      return res.json();
+    };
+    if (body.type === "event") return send();
+    return busy.run(READ_TYPES.includes(body.type) ? "read" : "save", send);
   }
 
   function showError(message) {
@@ -380,17 +455,14 @@
   }
 
   async function loadSaved(form) {
-    const loading = document.getElementById("loading");
     form.hidden = true;
-    loading.hidden = false;
     try {
-      const result = demo ? demoSaved() : await post({ type: "profile_get" });
+      const result = await post({ type: "profile_get" }, demoSaved);
       if (result.ok) saved = { profile: result.profile || null, consentVersion: result.consentVersion || "", last: result.last || null, future: result.future || {} };
     } catch (err) {
       // 読めないときは、初めての人と同じく全部の欄を出す
     }
     applySaved(form);
-    loading.hidden = true;
     form.hidden = false;
   }
 
@@ -425,7 +497,7 @@
   async function showNote() {
     let result = { ok: true };
     try {
-      result = demo ? demoNote() : await post({ type: "profile_get" });
+      result = await post({ type: "profile_get" }, demoNote);
     } catch (err) {
       // 読めないときは、初めての人と同じ形で開く
     }
@@ -506,7 +578,14 @@
         const li = document.createElement("li");
         li.textContent = label;
         if (i < item.step) li.className = "done";
-        if (i === item.step - 1) li.setAttribute("aria-current", "step");
+        if (i === item.step - 1) {
+          li.setAttribute("aria-current", "step");
+          // いまどの段にいるかを、すごろくのコマと同じ「いまここ」で示す
+          const here = document.createElement("span");
+          here.className = "status-here";
+          here.textContent = "いまここ";
+          li.append(here);
+        }
         steps.append(li);
       });
       card.append(steps);
@@ -527,7 +606,6 @@
   }
 
   function renderStatus(result) {
-    document.getElementById("status-loading").hidden = true;
     const list = document.getElementById("status-list");
     const active = result.items.filter((item) => item.active);
     const past = result.items.filter((item) => !item.active);
@@ -551,12 +629,12 @@
 
   async function showStatus() {
     try {
-      const result = demo ? DEMO_STATUS : await post({ type: "status" });
+      const result = await post({ type: "status" }, DEMO_STATUS);
       if (!result.ok) throw new Error(result.error || "読めませんでした");
       renderStatus(result);
     } catch (err) {
-      document.getElementById("status-loading").textContent =
-        "うまく読み込めませんでした。少し待ってから、トークのメニューからもう一度開いてください。";
+      const failed = document.getElementById("status-failed");
+      failed.hidden = false;
     }
   }
 
@@ -594,11 +672,10 @@
     const plan = planParam();
     let result = { ok: false };
     try {
-      result = demo ? DEMO_AFTER : await post({ type: "after_get", plan });
+      result = await post({ type: "after_get", plan }, DEMO_AFTER);
     } catch (err) {
       // 読めないときは、見つからない形で出す
     }
-    document.getElementById("after-loading").hidden = true;
     if (!result.ok || !result.found) {
       document.getElementById("after-missing").hidden = false;
       return;

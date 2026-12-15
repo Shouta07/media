@@ -126,7 +126,7 @@
     $("stamp-total").textContent = String(total);
     const grid = $("stamp-grid");
     grid.replaceChildren();
-    const slots = Math.max(8, Math.ceil((total + 1) / 4) * 4);
+    const slots = Math.max(6, Math.ceil((total + 1) / 6) * 6);
     const earned = [];
     data.goals.slice().reverse().forEach((goal) => {
       for (let i = 0; i < goal.step; i++) earned.push(STEPS[i]);
@@ -386,6 +386,10 @@
     age.value = data.profile.ageGroup || "";
     renderDetails();
     form.addEventListener("submit", onProfileSubmit);
+    // 変えたのに保存していないことが分かるように、保存のボタンの文字を変える
+    form.addEventListener("change", () => setDirty(true));
+    form.addEventListener("input", () => setDirty(true));
+    allowUnselect(form);
   }
 
   function chosenHobbies() {
@@ -470,8 +474,12 @@
     buttons.forEach((b) => { b.disabled = true; });
     try {
       if (!consented) {
-        if (await ensureConsent()) toast("保存しました。");
+        if (await ensureConsent()) {
+          setDirty(false);
+          toast("保存しました。");
+        }
       } else if (await saveProfile(false)) {
+        setDirty(false);
         toast("保存しました。次の希望登録から、この内容を使います。");
       }
     } catch (err) {
@@ -479,6 +487,32 @@
     } finally {
       buttons.forEach((b) => { b.disabled = false; });
     }
+  }
+
+  function setDirty(dirty) {
+    document.querySelectorAll("#profile-form button[type=submit]").forEach((b) => {
+      b.textContent = dirty ? "変えたところを保存する" : "保存する";
+      b.classList.toggle("dirty", dirty);
+    });
+  }
+
+  // 任意の問いは、選んだものをもう一度押すと外せるようにする（ラジオボタンは、ふつうは外せない）
+  function allowUnselect(root) {
+    let wasChecked = null;
+    root.addEventListener("pointerdown", (event) => {
+      const label = event.target.closest(".choice");
+      const input = label && label.querySelector("input[type=radio]");
+      wasChecked = input && input.checked ? input : null;
+    });
+    root.addEventListener("click", (event) => {
+      const label = event.target.closest(".choice");
+      const input = label && label.querySelector("input[type=radio]");
+      // label を押すと、input の click がもう1回起きる。input の click のときだけ外す
+      if (!input || input !== wasChecked || event.target !== input) return;
+      wasChecked = null;
+      input.checked = false;
+      input.dispatchEvent(new Event("change", { bubbles: true }));
+    });
   }
 
   // ---- タブ ----

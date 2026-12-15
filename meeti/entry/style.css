@@ -96,17 +96,43 @@ a.button {
 .list-title { margin: 8px 4px 12px; font-size: 18px; color: var(--sub); }
 .status-item.past { opacity: .75; }
 .status-steps { list-style: none; display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin: 12px 0 4px; padding: 0; counter-reset: s; }
-.status-steps li { position: relative; padding: 8px 2px; border-radius: 8px; background: #f0f0f0; color: var(--sub); font-size: 14px; font-weight: 700; text-align: center; }
+.status-steps li { position: relative; padding: 8px 2px; border-radius: 8px; background: #f0f0f0; color: var(--sub); font-size: 16px; font-weight: 700; text-align: center; }
 .status-steps li.done { background: var(--green-pale); color: var(--green); }
 .status-steps li[aria-current] { background: var(--green); color: #fff; }
 a.button.secondary { background: #fff; color: var(--green); border: 2px solid var(--green); }
 
-/* 2回目からのプロフィールのまとめ */
+/* 希望登録: 1画面に1つずつ */
+.stepper { margin: 0 4px 12px; }
+.step-count { margin: 0 0 6px; color: var(--sub); font-weight: 700; }
+.progress { height: 10px; border-radius: 999px; background: #e1e5e2; overflow: hidden; }
+.progress span { display: block; height: 100%; width: 0; background: var(--green); transition: width .25s; }
+.step h2:focus { outline: none; }
+/* 次へと戻るは、いつも画面の下に見えるようにする */
+.step-nav {
+  position: sticky; bottom: 0; z-index: 5;
+  display: grid; grid-template-columns: 1fr 2fr; gap: 10px;
+  margin: 0 -16px; padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+  background: rgba(245, 246, 245, .96); border-top: 1px solid var(--line);
+}
+.step-nav button[hidden] { display: none; }
+.step-nav button:only-child, .step-nav #step-back[hidden] + button { grid-column: 1 / -1; }
+.consent { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--line); }
+.consent h3 { margin: 0 0 8px; font-size: 19px; }
+
+/* 見直しの画面と、まとめ */
 .summary { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; margin: 0; }
 .summary dt { color: var(--sub); }
 .summary dd { margin: 0; }
+.confirm-list { grid-template-columns: 1fr; gap: 0; }
+.confirm-list dt { margin-top: 12px; font-size: 16px; }
+.confirm-list dd { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 10px; border-bottom: 1px solid #eee; font-weight: 600; }
+button.edit { width: auto; min-height: 44px; padding: 0 16px; flex: none; background: #fff; color: var(--green); border: 2px solid var(--green); font-size: 16px; }
 
-.error { color: var(--error); font-weight: 700; }
+/* プロフィールの保存のボタンは、長いページでも下に見えるようにする */
+#profile-form button[type=submit] { position: sticky; bottom: 12px; z-index: 5; box-shadow: 0 4px 16px rgba(0, 0, 0, .15); }
+#profile-form button.dirty { background: #b85c00; }
+
+.error { margin: 12px 4px; padding: 12px; border-radius: 10px; background: #fdecea; color: var(--error); font-weight: 700; }
 .done { text-align: center; }
 #demo-payload { margin-top: 16px; text-align: left; font-size: 13px; white-space: pre-wrap; background: #f0f0f0; padding: 12px; border-radius: 8px; }
 
@@ -123,7 +149,9 @@ a.button.secondary { background: #fff; color: var(--green); border: 2px solid va
 .stamp-head h2 { margin: 0; }
 .stamp-count { margin: 0; font-size: 40px; font-weight: 800; color: var(--ink); line-height: 1; }
 .stamp-count small { font-size: 18px; margin-left: 2px; }
-.stamp-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 16px 0 8px; }
+/* 開いてすぐタブが見えるよう、スタンプは小さめに6つずつ並べる */
+.stamp-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin: 12px 0 8px; }
+.stamp-grid .stamp-slot { font-size: 20px; }
 .stamp-slot {
   aspect-ratio: 1; display: grid; place-items: center; border-radius: 50%;
   border: 2px dashed #e3d3b0; font-size: 26px;
@@ -153,7 +181,7 @@ button.link { background: none; color: var(--sub); min-height: 44px; text-decora
 .asis, .tobe { padding: 10px; border-radius: 10px; font-size: 16px; line-height: 1.5; }
 .asis { background: #f1f1f1; color: #444; }
 .tobe { background: var(--green-pale); color: #134d33; font-weight: 600; }
-.mini { display: block; font-size: 13px; font-weight: 700; color: var(--sub); margin-bottom: 2px; }
+.mini { display: block; font-size: 15px; font-weight: 700; color: var(--sub); margin-bottom: 2px; }
 .arrow { align-self: center; font-size: 24px; color: var(--green); font-weight: 800; }
 
 /* すごろくの盤 */
@@ -164,7 +192,7 @@ button.link { background: none; color: var(--sub); min-height: 44px; text-decora
   width: 56px; height: 56px; display: grid; place-items: center; border-radius: 50%;
   background: #fff; border: 2px dashed #c9cfcb; font-size: 24px;
 }
-.square-label { font-size: 13px; font-weight: 700; color: var(--sub); line-height: 1.3; }
+.square-label { font-size: 15px; font-weight: 700; color: var(--sub); line-height: 1.3; }
 .square.done .square-icon { border: 3px solid var(--green); background: var(--green-pale); }
 .square.done .square-label { color: var(--green); }
 .square.current .square-icon { border: 3px solid var(--sun); background: #fff8e1; animation: pulse 1.8s ease-in-out infinite; }

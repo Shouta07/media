@@ -16,73 +16,87 @@
     <header>
       <p class="brand">meeti</p>
       <h1 id="title">ゴルフの希望を登録する</h1>
-      <p id="lead" class="lead">1分ほどで終わります。登録のあと、担当が LINE でご連絡します。</p>
+      <p id="lead" class="lead">1つずつ答えて「次へ」を押してください。1分ほどで終わります。</p>
       <p id="demo-note" class="note" hidden>LINE につながない試しの形で開いています。送信はどこにも届きません。</p>
     </header>
 
     <p id="loading" class="card" hidden>読み込んでいます…</p>
 
+    <!-- 希望登録。1画面に1つずつ聞く（journey.md の画面づくりの原則 2）。順番と確かめ方は app.js の STEPS -->
     <form id="form" novalidate>
-      <!-- 2回目からは、プロフィールの欄の代わりにこれを出す -->
-      <section id="profile-summary" class="card" hidden>
-        <h2>プロフィール</h2>
-        <dl id="profile-summary-list" class="summary"></dl>
-        <p id="consent-done" class="note-plain" hidden>個人情報の扱いには、同意をいただいています。</p>
-        <a class="button secondary" href="./?view=profile">プロフィールを開く</a>
-      </section>
+      <div id="stepper" class="stepper" aria-live="polite">
+        <p id="step-count" class="step-count"></p>
+        <div class="progress" aria-hidden="true"><span id="step-bar"></span></div>
+      </div>
 
-      <section id="consent-card" class="card consent">
-        <h2>個人情報の扱い</h2>
-        <div id="consent-text" class="consent-text"></div>
-        <label class="check"><input type="checkbox" name="consent" required> 上の内容に同意する</label>
-      </section>
-
-      <section class="card profile-part">
-        <h2>ゴルフの経験</h2>
-        <p class="sub-label">コースに行く回数</p>
+      <section class="card step profile-part" data-step="experience">
+        <h2 tabindex="-1">ゴルフのコースに行く回数</h2>
         <div class="choices" data-name="experience" data-type="radio"></div>
-        <p class="sub-label">ゴルフ歴</p>
+      </section>
+
+      <section class="card step profile-part" data-step="golfYears">
+        <h2 tabindex="-1">ゴルフ歴</h2>
         <div class="choices" data-name="golfYears" data-type="radio"></div>
-        <p class="sub-label">18ホールの平均スコアの目安</p>
+      </section>
+
+      <section class="card step profile-part" data-step="score">
+        <h2 tabindex="-1">18ホールの平均スコアの目安</h2>
         <div class="choices" data-name="score" data-type="radio"></div>
       </section>
 
-      <section class="card request-part">
-        <h2>参加の形</h2>
+      <section class="card step request-part" data-step="style">
+        <h2 tabindex="-1">参加の形</h2>
         <div class="choices" data-name="style" data-type="radio"></div>
       </section>
 
-      <section class="card request-part">
-        <h2>困っていること<small>いくつでも</small></h2>
+      <section class="card step request-part" data-step="pains">
+        <h2 tabindex="-1">困っていること<small>いくつでも</small></h2>
         <div class="choices" data-name="pains" data-type="checkbox"></div>
-        <label class="text">ほかにあれば<textarea name="painsNote" rows="2" maxlength="300"></textarea></label>
+        <label class="text">ほかにあれば<small>任意</small><textarea name="painsNote" rows="2" maxlength="300"></textarea></label>
       </section>
 
-      <section class="card request-part">
-        <h2>行きたい地域</h2>
+      <section class="card step request-part" data-step="prefecture">
+        <h2 tabindex="-1">行きたい地域</h2>
         <label class="text">都道府県<select name="prefecture" required></select></label>
         <label class="text">最寄り駅や地域<small>任意</small><input type="text" name="area" maxlength="100" placeholder="例: 大宮駅から1時間くらい"></label>
       </section>
 
-      <section class="card request-part">
-        <h2>行きたい時期<small>いくつでも</small></h2>
+      <section class="card step request-part" data-step="days">
+        <h2 tabindex="-1">行きたい時期<small>いくつでも</small></h2>
         <div class="choices" data-name="days" data-type="checkbox"></div>
         <label class="text">時期の希望<small>任意</small><input type="text" name="period" maxlength="100" placeholder="例: 1月の後半"></label>
       </section>
 
-      <section class="card request-part">
-        <h2>1回の予算<small>任意</small></h2>
+      <section class="card step request-part" data-step="budget">
+        <h2 tabindex="-1">1回の予算<small>任意</small></h2>
         <div class="choices" data-name="budget" data-type="radio"></div>
       </section>
 
-      <section class="card profile-part">
-        <h2>あなたのこと<small>任意</small></h2>
+      <section class="card step profile-part" data-step="me">
+        <h2 tabindex="-1">あなたのこと<small>任意</small></h2>
         <label class="text">呼び名<small>本名でなくて大丈夫です</small><input type="text" name="nickname" maxlength="30"></label>
         <label class="text">年代<select name="ageGroup"></select></label>
       </section>
 
+      <!-- 最後の画面。答えを見直して送る。同意は初めての人にだけ、ここで聞く -->
+      <section class="card step" data-step="confirm">
+        <h2 tabindex="-1">この内容で登録します</h2>
+        <p class="note-plain">直したいところは「直す」を押してください。</p>
+        <dl id="confirm-list" class="summary confirm-list"></dl>
+        <p id="consent-done" class="note-plain" hidden>個人情報の扱いには、同意をいただいています。</p>
+        <a id="profile-link" class="button secondary" href="./?view=profile" hidden>ゴルフ歴などは、プロフィールで直す</a>
+        <section id="consent-card" class="consent">
+          <h3>個人情報の扱い</h3>
+          <div id="consent-text" class="consent-text"></div>
+          <label class="check"><input type="checkbox" name="consent" required> 上の内容に同意する</label>
+        </section>
+      </section>
+
       <p id="error" class="error" role="alert" hidden></p>
-      <button type="submit" id="submit">この内容で登録する</button>
+      <div class="step-nav">
+        <button type="button" id="step-back" class="secondary">戻る</button>
+        <button type="submit" id="submit">次へ</button>
+      </div>
     </form>
 
     <!-- 今の申し込み（?view=status で開く）。中身は app.js が作る -->
@@ -176,6 +190,8 @@
     <section id="done" class="card done" hidden>
       <h2>登録しました</h2>
       <p>担当から LINE でご連絡します。トークに戻ってお待ちください。</p>
+      <p class="note-plain">お待ちのあいだに、プロフィールに好きなことを書いておくと、担当が企画を考えやすくなります。</p>
+      <a class="button secondary" href="./?view=profile">プロフィールを書く</a>
       <button type="button" class="close">トークに戻る</button>
       <pre id="demo-payload" hidden></pre>
     </section>

@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>事前登録 | micinone</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://static.line-scdn.net/liff/edge/2/sdk.js" charset="utf-8"></script>
+  <script src="config.js"></script>
+  <script src="form.js"></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <main>
+    <header>
+      <p class="brand">micinone</p>
+      <h1 id="title">お仕事の事前登録</h1>
+      <p id="lead" class="lead">2分ほどで終わります。</p>
+      <p id="prereg-note" class="note">今は事前の登録だけを受け付けています。お仕事の紹介は、国の許可を受けてから始めます。</p>
+      <p id="draft-note" class="note" hidden>前回の続きから表示しています。<button type="button" id="draft-clear" class="link">最初からやり直す</button></p>
+      <p id="demo-note" class="note" hidden>LINE につながない試しの形で開いています。送信はどこにも届きません。</p>
+    </header>
+
+    <!-- 1画面に1つずつ聞く。順番、どちらの側に出すか、確かめ方は form.js の STEPS と CHECKS -->
+    <form id="form" novalidate>
+      <div id="stepper" class="stepper" aria-live="polite">
+        <p id="step-count" class="step-count"></p>
+        <div class="progress" aria-hidden="true"><span id="step-bar"></span></div>
+      </div>
+
+      <section class="card step" data-step="role">
+        <h2 tabindex="-1">どちらで登録しますか</h2>
+        <div class="choices role-choices" data-name="role" data-type="radio"></div>
+      </section>
+
+      <!-- 人を雇いたい側 -->
+      <section class="card step" data-step="company" data-role="employer">
+        <h2 tabindex="-1">会社・お店のこと</h2>
+        <label class="text">会社名・お店の名前<input type="text" enterkeyhint="next" autocomplete="off" name="companyName" maxlength="60"></label>
+        <p class="sub-label">業種</p>
+        <div class="choices cols-2" data-name="industry" data-type="radio"></div>
+      </section>
+
+      <section class="card step" data-step="job" data-role="employer">
+        <h2 tabindex="-1">募集したいお仕事</h2>
+        <label class="text">お仕事の内容<input type="text" enterkeyhint="next" autocomplete="off" name="jobTitle" maxlength="100" placeholder="例: 倉庫での仕分け、施設の送迎"></label>
+      </section>
+
+      <section class="card step" data-step="employerArea" data-role="employer">
+        <h2 tabindex="-1">働く場所</h2>
+        <div class="quick" data-quick="employer" aria-label="よく選ばれる都道府県"></div>
+        <label class="text">都道府県<select name="prefecture" data-role="employer"></select></label>
+        <label class="text">市区町村や最寄り駅<small>任意</small><input type="text" enterkeyhint="next" autocomplete="off" name="area" data-role="employer" maxlength="100"></label>
+      </section>
+
+      <section class="card step" data-step="headcount" data-role="employer">
+        <h2 tabindex="-1">人数と時期</h2>
+        <p class="sub-label">何人くらい</p>
+        <div class="choices cols-2" data-name="headcount" data-type="radio"></div>
+        <p class="sub-label">いつから</p>
+        <div class="choices cols-2" data-name="timing" data-type="radio"></div>
+      </section>
+
+      <!-- 働きたい側 -->
+      <section class="card step" data-step="age" data-role="seeker">
+        <h2 tabindex="-1">年代</h2>
+        <div class="choices" data-name="ageGroup" data-type="radio"></div>
+      </section>
+
+      <section class="card step" data-step="wish" data-role="seeker">
+        <h2 tabindex="-1">やってみたいお仕事<small>いくつでも</small></h2>
+        <div class="choices cols-2" data-name="wishJobs" data-type="checkbox"></div>
+        <label class="text">ほかにあれば<small>任意</small><input type="text" enterkeyhint="next" autocomplete="off" name="wishNote" maxlength="100"></label>
+      </section>
+
+      <section class="card step" data-step="seekerArea" data-role="seeker">
+        <h2 tabindex="-1">働きたい場所</h2>
+        <div class="quick" data-quick="seeker" aria-label="よく選ばれる都道府県"></div>
+        <label class="text">都道府県<select name="prefecture" data-role="seeker"></select></label>
+        <label class="text">市区町村や最寄り駅<small>任意</small><input type="text" enterkeyhint="next" autocomplete="off" name="area" data-role="seeker" maxlength="100"></label>
+      </section>
+
+      <section class="card step" data-step="days" data-role="seeker">
+        <h2 tabindex="-1">働きたい日数</h2>
+        <div class="choices cols-2" data-name="daysPerWeek" data-type="radio"></div>
+      </section>
+
+      <section class="card step" data-step="career" data-role="seeker">
+        <h2 tabindex="-1">これまでのお仕事<small>任意</small></h2>
+        <label class="text">長く続けたお仕事や、得意なこと<textarea name="career" rows="3" maxlength="300" placeholder="例: 工場で30年、品質の検査をしていた"></textarea></label>
+        <p class="voice-hint">キーボードのマイクのボタンを押すと、話して入力できます。</p>
+      </section>
+
+      <section class="card step" data-step="talk" data-role="seeker">
+        <h2 tabindex="-1">毎日のひとこと</h2>
+        <p class="note-plain">担当から、押すだけで答えられる問いを1つ届けます。お返事はいつでも、しなくても大丈夫です。</p>
+        <p class="sub-label">受け取る回数</p>
+        <div class="choices" data-name="talkFrequency" data-type="radio"></div>
+        <div id="talk-time-box">
+          <p class="sub-label">受け取る時間帯（毎日の習慣に合わせると続けやすくなります）</p>
+          <div class="choices" data-name="talkTime" data-type="radio"></div>
+        </div>
+      </section>
+
+      <!-- どちらの側にも聞く -->
+      <section class="card step" data-step="name">
+        <h2 id="name-title" tabindex="-1">お名前</h2>
+        <label class="text"><span id="name-label">呼び名</span><small>本名でなくて大丈夫です</small><input type="text" enterkeyhint="next" autocomplete="off" name="nickname" maxlength="30"></label>
+        <p class="note-plain">ご連絡は、この LINE のトークでします。</p>
+      </section>
+
+      <!-- 最後の画面。答えを見直して送る -->
+      <section class="card step" data-step="confirm">
+        <h2 tabindex="-1">この内容で登録します</h2>
+        <p class="note-plain">直したいところは「直す」を押してください。</p>
+        <dl id="confirm-list" class="summary confirm-list"></dl>
+        <section class="consent">
+          <h3>個人情報の扱い</h3>
+          <div id="consent-text" class="consent-text"></div>
+          <label class="check"><input type="checkbox" name="consent"> 上の内容に同意する</label>
+        </section>
+      </section>
+
+      <p id="error" class="error" role="alert" hidden></p>
+      <div class="step-nav">
+        <button type="button" id="step-back" class="secondary">戻る</button>
+        <button type="submit" id="submit">次へ</button>
+      </div>
+    </form>
+
+    <section id="done" class="card done" hidden>
+      <h2>ご登録ありがとうございました</h2>
+      <p>紹介を始めるときは、このトークでお知らせします。</p>
+      <pre id="demo-payload" hidden></pre>
+      <button type="button" class="close">トークに戻る</button>
+    </section>
+
+    <!-- 毎日のひとこと（?view=today）。リッチメニューと担当のメッセージから開く。中身は app.js が作る -->
+    <section id="today" hidden>
+      <section id="today-card" class="card">
+        <p id="today-date" class="hello"></p>
+        <h2 id="today-question" tabindex="-1"></h2>
+        <div id="today-choices" class="choices"></div>
+        <label class="text">ひとこと添える<small>任意</small><textarea id="today-note" rows="2" maxlength="200" placeholder="例: 孫が遊びに来ました"></textarea></label>
+        <p class="voice-hint">キーボードのマイクのボタンを押すと、話して入力できます。</p>
+        <p id="today-error" class="error" role="alert" hidden></p>
+        <button type="button" id="today-send">送る</button>
+      </section>
+      <section id="today-done" class="card done" hidden>
+        <h2>ありがとうございます</h2>
+        <p>担当が読んで、このトークでお返事します。</p>
+        <p id="today-days" class="today-days"></p>
+        <div id="today-stamps" class="today-stamps" aria-hidden="true"></div>
+        <p id="today-social" class="note-plain" hidden></p>
+        <p class="note-plain">明日は、また別の問いを届けます。</p>
+      </section>
+      <button type="button" class="close secondary">トークに戻る</button>
+    </section>
+  </main>
+</body>
+</html>

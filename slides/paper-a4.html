@@ -6,179 +6,168 @@
 <meta name="robots" content="noindex, nofollow">
 <title>A4資料ひな形</title>
 <!--
-  Vitality Design A4縦の資料ひな形（FIELD CX のサービス紹介資料と同じ型）
-  ルールは slides/FORMAT.md。ページの型は .p-cover / .p-table / .p-flow / .p-plan / .p-next
-  使い方：このファイルをコピー → 使わない <section> を消す → 文字を差し替える → Chrome で印刷して PDF に保存（用紙 A4・余白なし・背景のグラフィックあり）
-  サンプルの中身は構成の例です。数字・実績は入れていません。
+  A4縦の資料のひな形。決まりは design/GRAND_DESIGN.md と slides/FORMAT.md
+  ページの型：.p-cover / .p-table / .p-flow / .p-plan / .p-next / .p-flyer（1枚で配るちらし）
+  使い方：コピー → 使わない <section> を消す → 文字を差し替える → Chrome で印刷して PDF に保存（A4・余白なし・背景のグラフィックあり）
+  例文は、公開中の会社サイトと meeti. のページに書いてある内容です。{ } は差し替える所です。
 -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&display=swap" rel="stylesheet">
 <style>
 :root{
-  /* 色は FORMAT.md 6節。紺・青緑・オレンジの役割を変えない */
-  --paper:#FFFFFF; --navy:#245A6B; --teal:#0A7269; --orange:#D4600C; --orange-ink:#9A4A12;
-  --ink:#33434D; --sub:#566670; --faint:#8A96A3;
-  --line:#D5E6E3; --tint:#F1F9F7; --tint-teal:#DDF2EE; --tint-orange:#FFF3E3;
-  --mute:#BCCAD0; --cover:#DDF2EE;
-  --backdrop:#E9EFEE;
-  --font:"Inter","Noto Sans JP","Hiragino Sans","Yu Gothic",system-ui,sans-serif;
-  --mm:calc(100cqi / 210); /* 1mm */
-  --pt:calc(var(--mm) * .3528); /* 1pt */
+  /* 色は design/tokens.css と同じ値。変えるときは tokens.css を先に直す */
+  --midori:#1B603B; --midori-dark:#134A2C; --wakaba:#A9D3A6; --wakaba-soft:#CDE6CA; --wakaba-pale:#E8F3E6; --hinata:#FFCB45; --hinata-pale:#FFF1CC; --sumi:#24302A; --sumi-sub:#4A5750; --line:#C9D3CB; --border:#6B7A70; --aka:#B3261E; --paper:#FFFFFF;
+  --font:"BIZ UDPGothic","BIZ UDPゴシック","Hiragino Sans","Noto Sans JP",sans-serif;
+  --mm:calc(100cqi / 210); --pt:calc(var(--mm)*.3528);
 }
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 html{-webkit-text-size-adjust:100%}
-body{background:var(--backdrop);color:var(--ink);font-family:var(--font);
-  -webkit-font-smoothing:antialiased;font-feature-settings:"palt" 1}
+body{background:var(--line);color:var(--sumi);font-family:var(--font);line-break:strict}
+h1,h2,h3{color:var(--midori);font-weight:700;text-wrap:balance}
+.ring{position:absolute}
+table{width:100%;border-collapse:collapse}
+th{background:var(--wakaba-pale);color:var(--midori);font-weight:700;text-align:left}
+td{border-bottom:1px solid var(--line);vertical-align:top}
+td:first-child{font-weight:700;color:var(--midori);white-space:nowrap}
+.must{background:var(--hinata-pale)}
+ol,ul{list-style:none}
 .book{width:min(100% - 32px,794px);margin:32px auto;display:grid;gap:24px}
-
 .page{container-type:inline-size;aspect-ratio:210/297;width:100%;background:var(--paper);overflow:hidden;position:relative}
-.in{position:absolute;inset:0;padding:calc(var(--mm)*16) calc(var(--mm)*18) calc(var(--mm)*14);
-  display:flex;flex-direction:column;font-size:calc(var(--pt)*9.5);line-height:1.9}
-.brand{font-size:calc(var(--pt)*7.5);font-weight:700;letter-spacing:.16em;color:var(--sub);text-transform:uppercase}
-.label{margin-top:calc(var(--mm)*7);font-size:calc(var(--pt)*8);font-weight:700;color:var(--teal);letter-spacing:.04em}
-.label .no{display:inline-block;background:var(--teal);color:#fff;padding:0 calc(var(--mm)*1);margin-right:calc(var(--mm)*1);font-variant-numeric:tabular-nums}
-h2{margin-top:calc(var(--mm)*2.5);font-size:calc(var(--pt)*20);line-height:1.45;font-weight:700;letter-spacing:-.01em;color:var(--navy)}
-h2 em{font-style:normal;color:var(--orange)} /* キーワード1か所だけ */
-.lead{margin-top:calc(var(--mm)*5);font-size:calc(var(--pt)*10.5);color:var(--sub);max-width:calc(var(--mm)*150)}
-.lead b,.after b{color:var(--ink);font-weight:700}
-.body{margin-top:calc(var(--mm)*12)}
-.after{margin-top:calc(var(--mm)*7);color:var(--sub)}
-.note{margin-top:auto;padding-top:calc(var(--mm)*4);border-top:1px solid var(--line);font-size:calc(var(--pt)*7.5);color:var(--sub);line-height:1.8}
-.pno{position:absolute;right:calc(var(--mm)*18);bottom:calc(var(--mm)*7);font-size:calc(var(--pt)*7.5);color:var(--faint);font-variant-numeric:tabular-nums}
+.in{position:absolute;inset:0;padding:calc(var(--mm)*22) calc(var(--mm)*20) calc(var(--mm)*20);display:flex;flex-direction:column;font-size:calc(var(--pt)*12);line-height:1.8}
+h2{font-size:calc(var(--pt)*20);line-height:1.5}
+.lead{margin-top:calc(var(--mm)*4)}
+.body{margin-top:calc(var(--mm)*10)}
+.note{margin-top:auto;font-size:calc(var(--pt)*10.5);color:var(--sumi-sub);line-height:1.7;padding-bottom:calc(var(--mm)*6)}
+.name,.pno{position:absolute;bottom:calc(var(--mm)*10);font-size:calc(var(--pt)*10.5);color:var(--sumi-sub)}
+.name{left:calc(var(--mm)*20)}.pno{right:calc(var(--mm)*20)}
 
 /* 表紙 */
-.p-cover{background:var(--cover);color:var(--ink)}
-.p-cover .brand{color:var(--teal)}
-.p-cover .rule{display:block;width:calc(var(--mm)*20);height:calc(var(--mm)*.5);background:var(--orange);margin-top:auto}
-.p-cover h1{color:var(--navy);margin-top:calc(var(--mm)*8);font-size:calc(var(--pt)*30);line-height:1.5;font-weight:700;letter-spacing:-.01em}
-.p-cover h1 em{font-style:normal;color:var(--orange)}
-.p-cover .sub{margin-top:calc(var(--mm)*8);font-size:calc(var(--pt)*10);color:var(--ink);line-height:1.9}
-.p-cover .co{margin-top:auto;font-size:calc(var(--pt)*8);color:var(--ink);line-height:1.9}
+.p-cover h1{margin-top:calc(var(--mm)*14);font-size:calc(var(--pt)*28);line-height:1.6}
+.p-cover .sub{margin-top:calc(var(--mm)*5)}
+.p-cover .co{margin-top:auto}
+.p-cover .ring{width:calc(var(--mm)*178);height:calc(var(--mm)*178);right:calc(var(--mm)*-14);top:calc(var(--mm)*92)}
 
 /* 表 */
-table{width:100%;border-collapse:collapse}
-th{font-size:calc(var(--pt)*8);font-weight:700;color:var(--navy);background:var(--tint-teal);text-align:left;padding:calc(var(--mm)*2) calc(var(--mm)*3)}
-td{padding:calc(var(--mm)*4) calc(var(--mm)*3);border-bottom:1px solid var(--line);vertical-align:top;line-height:1.7}
-td:first-child{font-weight:700;white-space:nowrap;color:var(--navy)}
+th{font-size:calc(var(--pt)*11);padding:calc(var(--mm)*2.5) calc(var(--mm)*4)}
+td{padding:calc(var(--mm)*4.5) calc(var(--mm)*4);line-height:1.7}
+.must{font-weight:700}
 
 /* 流れ（縦） */
-.flow{list-style:none;counter-reset:f}
-.flow li{counter-increment:f;display:grid;grid-template-columns:calc(var(--mm)*14) 1fr;padding:calc(var(--mm)*5) 0;border-bottom:1px solid var(--line)}
-.flow li::before{content:counter(f,decimal-leading-zero);font-weight:700;color:var(--teal)}
-.flow li.now::before{color:var(--orange)}
-.flow h3{color:var(--navy);font-size:calc(var(--pt)*11);font-weight:700}
-.flow p{grid-column:2;color:var(--sub)}
+.flow{counter-reset:f;display:grid;gap:calc(var(--mm)*9)}
+.flow li{counter-increment:f;display:grid;grid-template-columns:calc(var(--mm)*18) 1fr}
+.flow li::before{content:counter(f);grid-row:1/3;display:grid;place-items:center;width:calc(var(--mm)*11);height:calc(var(--mm)*11);border-radius:50%;background:var(--midori);color:var(--paper);font-weight:700;font-size:calc(var(--pt)*14);line-height:1}
+.flow h3{font-size:calc(var(--pt)*15);line-height:1.6}
+.flow p{grid-column:2}
 
-/* プラン */
-.plan td,.plan th{text-align:center}
-.plan td:first-child,.plan th:first-child{text-align:left}
-.plan .rec{background:var(--tint-teal)}
-.plan .dot{color:var(--teal)}
-.plan .no{color:var(--faint)}
+/* 次の一歩 */
+.p-next .ask{margin-top:calc(var(--mm)*18);font-size:calc(var(--pt)*28);font-weight:700;line-height:1.6;color:var(--midori)}
+.p-next .how{margin-top:calc(var(--mm)*6)}
+.tel{margin-top:calc(var(--mm)*12);padding:calc(var(--mm)*7) calc(var(--mm)*8);background:var(--hinata-pale)}
+.tel b{display:block;font-size:calc(var(--pt)*24);line-height:1.5}
+.corp{margin-top:auto;padding-bottom:calc(var(--mm)*12)}
+.corp dl{display:grid;grid-template-columns:calc(var(--mm)*28) 1fr;row-gap:calc(var(--mm)*1.5);font-size:calc(var(--pt)*11)}
+.corp dt{color:var(--sumi-sub)}
 
-/* 最終ページ */
-.p-next .ask{margin-top:calc(var(--mm)*40);font-size:calc(var(--pt)*20);font-weight:700;line-height:1.6}
-.p-next .how{margin-top:calc(var(--mm)*6);color:var(--sub)}
-.corp{margin-top:auto;border-top:1px solid var(--ink);padding-top:calc(var(--mm)*5)}
-.corp dl{display:grid;grid-template-columns:calc(var(--mm)*28) 1fr;row-gap:calc(var(--mm)*2.5);font-size:calc(var(--pt)*8.5)}
-.corp dt{color:var(--sub)}
+/* ちらし */
+.p-flyer .in{padding:calc(var(--mm)*20) calc(var(--mm)*18) 0}
+.p-flyer h2{font-size:calc(var(--pt)*38);line-height:1.5}
+.p-flyer .what{margin-top:calc(var(--mm)*5);font-size:calc(var(--pt)*16);line-height:1.8}
+.p-flyer .ring{width:calc(var(--mm)*140);height:calc(var(--mm)*140);right:calc(var(--mm)*-8);top:calc(var(--mm)*86)}
+.p-flyer .foot{margin:auto calc(var(--mm)*-18) 0;padding:calc(var(--mm)*9) calc(var(--mm)*18) calc(var(--mm)*11);background:var(--hinata-pale);position:relative}
+.p-flyer .foot dl{display:grid;grid-template-columns:calc(var(--mm)*26) 1fr;row-gap:calc(var(--mm)*1);font-size:calc(var(--pt)*16);line-height:1.7}
+.p-flyer .foot dt{font-weight:700}
+.p-flyer .foot .t{font-size:calc(var(--pt)*26);font-weight:700;line-height:1.5}
+.p-flyer .who{margin-top:calc(var(--mm)*4);font-size:calc(var(--pt)*11)}
 
 @page{size:A4;margin:0}
 @media print{
   body{background:none;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-  .book{width:210mm;margin:0;gap:0;display:block}
-  .page{width:210mm;height:297mm;aspect-ratio:auto;break-after:page;page-break-after:always}
+  .book{width:210mm;margin:0;display:block}
+  .page{width:210mm;height:297mm;aspect-ratio:auto;break-after:page}
   .page:last-child{break-after:auto}
 }
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="ring" viewBox="0 0 1000 1000"><circle cx="500" cy="500" r="459" fill="none" stroke="#CDE6CA" stroke-width="62"/><circle cx="440" cy="586" r="354" fill="none" stroke="#A9D3A6" stroke-width="62"/><circle cx="380" cy="672" r="261" fill="none" stroke="#1B603B" stroke-width="38"/><circle cx="321" cy="755" r="178" fill="#FFCB45"/></symbol></svg>
 <main class="book">
 
-<!-- ========== 表紙 .p-cover ========== -->
-<section class="page p-cover"><div class="in">
-  <div class="brand">{資料名} ｜ by Vitality Design</div>
-  <span class="rule" aria-hidden="true"></span>
-  <h1>{結論のコピー1行目}、<br><em>{2行目}。</em></h1>
-  <p class="sub">{何をする／何が分かる資料か、1行}<br>{資料の種類：例 サービス紹介資料}</p>
-  <p class="co">バイタリティデザイン合同会社 ／ Vitality Design LLC<br>vitality-design.jp ・ contact@vitality-design.jp</p>
+<!-- 表紙 .p-cover -->
+<section class="page p-cover"><svg class="ring" aria-hidden="true"><use href="#ring"/></svg><div class="in">
+  <h1>これまでの経験と、<br>これからの希望を<br>聞かせてください。</h1>
+  <p class="sub">ご相談のご案内</p>
+  <p class="co">バイタリティデザイン合同会社</p>
 </div></section>
 
-<!-- ========== 表 .p-table（FIELD CX 2ページ目の型） ========== -->
+<!-- 表 .p-table（4列×5行まで） -->
 <section class="page p-table"><div class="in">
-  <div class="brand">{資料名}</div>
-  <p class="label"><span class="no">01</span> ／ {章名：例 設計対象}</p>
-  <h2>{結論の1文：例 継続は、4つの瞬間で切れます。}</h2>
-  <p class="lead">{リード1文目。}<b>{いちばん大事な所}</b>{なので、〜します。}</p>
-  <div class="body">
-    <table>
-      <thead><tr><th>タイミング</th><th>そこで起きていること</th><th>設計すること</th></tr></thead>
-      <tbody>
-        <tr><td>{場面1}</td><td>{相手の状態}</td><td>{こちらがすること}</td></tr>
-        <tr><td>{場面2}</td><td>{相手の状態}</td><td>{こちらがすること}</td></tr>
-        <tr><td>{場面3}</td><td>{相手の状態}</td><td>{こちらがすること}</td></tr>
-        <tr><td>{場面4}</td><td>{相手の状態}</td><td>{こちらがすること}</td></tr>
-      </tbody>
-    </table>
-  </div>
-  <p class="after">{補足を1段落。}<b>{太字は1か所まで}</b>{。}</p>
-  <span class="pno">2</span>
+  <h2>まだ形になっていない思いでも、<br>ご相談いただけます</h2>
+  <p class="lead">ご本人でも、ご家族でも構いません。ご相談は無料です。</p>
+  <div class="body"><table>
+    <thead><tr><th>たとえば</th><th>一緒に考えること</th></tr></thead>
+    <tbody>
+      <tr><td>これからの働き方を<br>考えたい</td><td>これまでの経験と、合いそうな働き方を整理します。お仕事のご紹介は、国の許可を得てから始めます。</td></tr>
+      <tr><td>新しい趣味や仲間が<br>ほしい</td><td>一人でも参加しやすい体験を、一緒に探します。</td></tr>
+      <tr><td>スマホやLINEを<br>使えるようになりたい</td><td>ご自分の機械で、必要なところからお教えします。</td></tr>
+      <tr><td>親に、何かきっかけを<br>つくりたい</td><td>ご本人の気持ちをうかがいながら、始め方を考えます。</td></tr>
+    </tbody>
+  </table></div>
+  <span class="name">ご相談のご案内</span><span class="pno">2</span>
 </div></section>
 
-<!-- ========== 流れ .p-flow（A4では縦に並べる） ========== -->
+<!-- 流れ .p-flow（A4では縦に並べる） -->
 <section class="page p-flow"><div class="in">
-  <div class="brand">{資料名}</div>
-  <p class="label"><span class="no">02</span> ／ {章名：例 進め方}</p>
-  <h2>{結論の1文：例 最初の3週間で、切れている所が分かります。}</h2>
-  <p class="lead">{リード。期間と、相手に用意してもらうものを書く。}</p>
-  <div class="body">
-    <ol class="flow">
-      <li><h3>{ステップ名}</h3><p>{何をするか。期間の目安}</p></li>
-      <li class="now"><h3>{ステップ名}</h3><p>{何をするか。期間の目安}</p></li>
-      <li><h3>{ステップ名}</h3><p>{何をするか。期間の目安}</p></li>
-      <li><h3>{ステップ名}</h3><p>{何をするか。期間の目安}</p></li>
-    </ol>
-  </div>
-  <span class="pno">3</span>
+  <h2>決めるのは、いつもご本人です</h2>
+  <p class="lead">必要のないサービスはお勧めしません。</p>
+  <div class="body"><ol class="flow">
+    <li><h3>お話をうかがう</h3><p>これまでの経験と、これからの希望をお聞きします。</p></li>
+    <li><h3>内容と費用を先にお伝えする</h3><p>お申し込みの前に、費用をはっきりご案内します。</p></li>
+    <li><h3>ご本人が決める</h3><p>持ち帰って、ご家族と相談いただいても構いません。</p></li>
+    <li><h3>一緒に始める</h3><p>仲間との出会いから当日の準備まで、お手伝いします。</p></li>
+  </ol></div>
+  <span class="name">ご相談のご案内</span><span class="pno">3</span>
 </div></section>
 
-<!-- ========== プラン .p-plan（FIELD CX 5ページ目の型） ========== -->
+<!-- 費用 .p-plan（3案まで） -->
 <section class="page p-plan"><div class="in">
-  <div class="brand">{資料名}</div>
-  <p class="label"><span class="no">03</span> ／ プラン</p>
-  <h2>どこまで一緒にやるかを、3つから選べます。</h2>
-  <p class="lead">いきなり全部は必要ありません。<b>{例：診断だけで終える判断も、こちらからお伝えします。}</b></p>
-  <div class="body">
-    <table class="plan">
-      <thead><tr><th></th><th>ライト</th><th class="rec">スタンダード</th><th>プレミアム</th></tr></thead>
-      <tbody>
-        <tr><td>向いている方</td><td>{}</td><td class="rec">{}</td><td>{}</td></tr>
-        <tr><td>期間の目安</td><td>{}</td><td class="rec">{}</td><td>{}</td></tr>
-        <tr><td>{提供すること1}</td><td class="dot">●</td><td class="rec dot">●</td><td class="dot">●</td></tr>
-        <tr><td>{提供すること2}</td><td class="no">—</td><td class="rec dot">●</td><td class="dot">●</td></tr>
-        <tr><td>費用</td><td>個別見積</td><td class="rec">個別見積</td><td>個別見積</td></tr>
-      </tbody>
-    </table>
-  </div>
-  <p class="note">費用は、{何で決まるか}に応じて個別に見積もります。成果の保証は行いません。</p>
-  <span class="pno">4</span>
+  <h2>費用は、お申し込みの前に<br>お伝えします</h2>
+  <div class="body"><table>
+    <thead><tr><th></th><th>ご相談</th><th>meeti. のお手伝い</th></tr></thead>
+    <tbody>
+      <tr><td>費用</td><td class="must">無料</td><td class="must">60分 5,500円<br>（税込）</td></tr>
+      <tr><td>できること</td><td>働き方、趣味、暮らしのお話</td><td>スマホの使い方、お出かけ、写真の整理など</td></tr>
+      <tr><td>別にかかるもの</td><td>ありません</td><td>交通費、飲食代、入浴料などの実費</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">2026年12月時点の meeti. のページの料金です。実費は、事前にご案内します。</p>
+  <span class="name">ご相談のご案内</span><span class="pno">4</span>
 </div></section>
 
-<!-- ========== 最終ページ .p-next（次の一歩＋会社情報。llms.txt と同じ内容） ========== -->
+<!-- 次の一歩と会社情報 .p-next（会社情報は llms.txt と同じ内容） -->
 <section class="page p-next"><div class="in">
-  <div class="brand">{資料名}</div>
-  <p class="ask">{してほしいことを1つ：例 まずは30分、いまの流れを聞かせてください。}</p>
-  <p class="how">{連絡の方法：例 ご都合のよい日時を contact@vitality-design.jp までお知らせください。}</p>
-  <div class="corp">
-    <dl>
-      <dt>会社名</dt><dd>バイタリティデザイン合同会社（Vitality Design LLC）</dd>
-      <dt>所在地</dt><dd>〒153-0064 東京都目黒区下目黒一丁目1番14号 コノトラビル7F</dd>
-      <dt>Web</dt><dd>vitality-design.jp</dd>
-      <dt>連絡先</dt><dd>contact@vitality-design.jp</dd>
-    </dl>
-  </div>
-  <span class="pno">5</span>
+  <p class="ask">まずは、お話を<br>聞かせてください。</p>
+  <p class="how">「こんなことを頼めるか」だけでも構いません。</p>
+  <div class="tel">お電話でのご相談（無料）<b>{電話番号}</b>{受付の曜日と時間}</div>
+  <div class="corp"><dl>
+    <dt>会社名</dt><dd>バイタリティデザイン合同会社</dd>
+    <dt>所在地</dt><dd>{llms.txt と同じ所在地}</dd>
+    <dt>メール</dt><dd>contact@vitality-design.jp</dd>
+    <dt>Web</dt><dd>vitality-design.jp</dd>
+  </dl></div>
+  <span class="name">ご相談のご案内</span><span class="pno">5</span>
+</div></section>
+
+<!-- ちらし .p-flyer（1枚で配る。日時・場所・費用・電話番号を下にまとめる） -->
+<section class="page p-flyer"><svg class="ring" aria-hidden="true"><use href="#ring"/></svg><div class="in">
+  <h2>これまでの経験を、<br>聞かせてください。</h2>
+  <p class="what">働くこと、学ぶこと、楽しむこと。<br>これからの話を、一緒に。</p>
+  <div class="foot"><dl>
+    <dt>日時</dt><dd>{日付（曜日）と時間}</dd>
+    <dt>場所</dt><dd>{会場の名前と、最寄り駅からの行き方}</dd>
+    <dt>費用</dt><dd>ご相談は無料です</dd>
+    <dt>お電話</dt><dd class="t">{電話番号}</dd>
+  </dl><p class="who">バイタリティデザイン合同会社　お仕事のご紹介は、国の許可を得てから始めます。</p></div>
 </div></section>
 
 </main>

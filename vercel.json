@@ -480,6 +480,15 @@
       ]
     },
     {
+      "source": "/design/(.*)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
+    },
+    {
       "source": "/slides/(.*)",
       "headers": [
         {

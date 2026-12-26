@@ -167,6 +167,10 @@ BASE=https://media-git-xxx.vercel.app node tools/verify/check.cjs
 
 ## 6. デザイン
 
+**これから作るもの（サイト、LINE、ちらし、資料）の決まりは [`design/GRAND_DESIGN.md`](design/GRAND_DESIGN.md)。**
+見本は `design/index.html`、数値は `design/tokens.css`、確認は `python3 design/check.py`。
+以下は、公開中の会社サイトのいまの作りの説明。新しい決まりへ直す順番は GRAND_DESIGN.md の10章にある。
+
 ### トークン
 
 `assets/site.css` の `:root` に集約。色を直すならここだけ見ればよい。

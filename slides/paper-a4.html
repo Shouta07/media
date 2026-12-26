@@ -17,11 +17,11 @@
 <style>
 :root{
   /* 色は FORMAT.md 6節。紺・青緑・オレンジの役割を変えない */
-  --paper:#FFFFFF; --navy:#14304F; --teal:#0F8B8D; --orange:#E8833A; --orange-ink:#9A4A12;
-  --ink:#1F2933; --sub:#5B6773; --faint:#8A96A3;
-  --line:#D8DEE4; --tint:#F6F8FA; --tint-teal:#E3F3F3; --tint-orange:#FDF0E6;
-  --dark:#14304F; --dark-2:#0F8B8D; --on-dark:#FFFFFF; --on-dark-2:#D5E2EC;
-  --backdrop:#D9DEE4;
+  --paper:#FFFFFF; --navy:#245A6B; --teal:#0A7269; --orange:#D4600C; --orange-ink:#9A4A12;
+  --ink:#33434D; --sub:#566670; --faint:#8A96A3;
+  --line:#D5E6E3; --tint:#F1F9F7; --tint-teal:#DDF2EE; --tint-orange:#FFF3E3;
+  --mute:#BCCAD0; --cover:#DDF2EE;
+  --backdrop:#E9EFEE;
   --font:"Inter","Noto Sans JP","Hiragino Sans","Yu Gothic",system-ui,sans-serif;
   --mm:calc(100cqi / 210); /* 1mm */
   --pt:calc(var(--mm) * .3528); /* 1pt */
@@ -48,17 +48,17 @@ h2 em{font-style:normal;color:var(--orange)} /* キーワード1か所だけ */
 .pno{position:absolute;right:calc(var(--mm)*18);bottom:calc(var(--mm)*7);font-size:calc(var(--pt)*7.5);color:var(--faint);font-variant-numeric:tabular-nums}
 
 /* 表紙 */
-.p-cover{background:linear-gradient(135deg,var(--dark) 0%,#1A4566 55%,var(--dark-2) 100%);color:var(--on-dark)}
-.p-cover .brand{color:var(--on-dark-2)}
+.p-cover{background:var(--cover);color:var(--ink)}
+.p-cover .brand{color:var(--teal)}
 .p-cover .rule{display:block;width:calc(var(--mm)*20);height:calc(var(--mm)*.5);background:var(--orange);margin-top:auto}
-.p-cover h1{margin-top:calc(var(--mm)*8);font-size:calc(var(--pt)*30);line-height:1.5;font-weight:700;letter-spacing:-.01em}
+.p-cover h1{color:var(--navy);margin-top:calc(var(--mm)*8);font-size:calc(var(--pt)*30);line-height:1.5;font-weight:700;letter-spacing:-.01em}
 .p-cover h1 em{font-style:normal;color:var(--orange)}
-.p-cover .sub{margin-top:calc(var(--mm)*8);font-size:calc(var(--pt)*10);color:var(--on-dark-2);line-height:1.9}
-.p-cover .co{margin-top:auto;font-size:calc(var(--pt)*8);color:var(--on-dark-2);line-height:1.9}
+.p-cover .sub{margin-top:calc(var(--mm)*8);font-size:calc(var(--pt)*10);color:var(--ink);line-height:1.9}
+.p-cover .co{margin-top:auto;font-size:calc(var(--pt)*8);color:var(--ink);line-height:1.9}
 
 /* 表 */
 table{width:100%;border-collapse:collapse}
-th{font-size:calc(var(--pt)*8);font-weight:700;color:#fff;background:var(--navy);text-align:left;padding:calc(var(--mm)*2) calc(var(--mm)*3)}
+th{font-size:calc(var(--pt)*8);font-weight:700;color:var(--navy);background:var(--tint-teal);text-align:left;padding:calc(var(--mm)*2) calc(var(--mm)*3)}
 td{padding:calc(var(--mm)*4) calc(var(--mm)*3);border-bottom:1px solid var(--line);vertical-align:top;line-height:1.7}
 td:first-child{font-weight:700;white-space:nowrap;color:var(--navy)}
 
@@ -73,7 +73,7 @@ td:first-child{font-weight:700;white-space:nowrap;color:var(--navy)}
 /* プラン */
 .plan td,.plan th{text-align:center}
 .plan td:first-child,.plan th:first-child{text-align:left}
-.plan .rec{background:var(--tint)}
+.plan .rec{background:var(--tint-teal)}
 .plan .dot{color:var(--teal)}
 .plan .no{color:var(--faint)}
 

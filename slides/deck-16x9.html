@@ -6,272 +6,224 @@
 <meta name="robots" content="noindex, nofollow">
 <title>スライドひな形 16:9</title>
 <!--
-  Vitality Design スライドひな形（16:9）
-  ルールは slides/FORMAT.md。ページの型は .s-cover / .s-key / .s-table / .s-flow / .s-stats / .s-shot / .s-plan / .s-next / .s-notes
-  使い方：このファイルをコピー → 使わない <section> を消す → 文字を差し替える → Chrome で印刷して PDF に保存（余白なし・背景のグラフィックあり）
-  サンプルの中身は demo/hotel-tax（宿泊税クラウドの画面イメージ）。数字はすべてデモの架空データです。
+  スライドひな形（16:9）。決まりは design/GRAND_DESIGN.md と slides/FORMAT.md
+  ページの型：.s-cover / .s-key / .s-table / .s-flow / .s-chart / .s-shot / .s-plan / .s-next / .s-notes
+  使い方：コピー → 使わない <section> を消す → 文字を差し替える → Chrome で印刷して PDF に保存（余白なし・背景のグラフィックあり）
+  例文は、公開中の会社サイトと meeti. のページに書いてある内容です。
 -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&display=swap" rel="stylesheet">
 <style>
 :root{
-  /* 色は FORMAT.md 6節。紺・青緑・オレンジの役割を変えない */
-  --paper:#FFFFFF; --navy:#14304F; --teal:#0F8B8D; --orange:#E8833A; --orange-ink:#9A4A12;
-  --ink:#1F2933; --sub:#5B6773; --faint:#8A96A3;
-  --line:#D8DEE4; --tint:#F6F8FA; --tint-teal:#E3F3F3; --tint-orange:#FDF0E6;
-  --dark:#14304F; --dark-2:#0F8B8D; --on-dark:#FFFFFF; --on-dark-2:#D5E2EC;
-  --backdrop:#D9DEE4;
-  --font:"Inter","Noto Sans JP","Hiragino Sans","Yu Gothic",system-ui,sans-serif;
-  --u:calc(100cqi / 1920); /* 1920px 幅を基準にした 1px */
+  /* 色は design/tokens.css と同じ値。変えるときは tokens.css を先に直す */
+  --midori:#1B603B; --midori-dark:#134A2C; --wakaba:#A9D3A6; --wakaba-soft:#CDE6CA; --wakaba-pale:#E8F3E6; --hinata:#FFCB45; --hinata-pale:#FFF1CC; --sumi:#24302A; --sumi-sub:#4A5750; --line:#C9D3CB; --border:#6B7A70; --aka:#B3261E; --paper:#FFFFFF;
+  --font:"BIZ UDPGothic","BIZ UDPゴシック","Hiragino Sans","Noto Sans JP",sans-serif;
+  --u:calc(100cqi / 1920); /* 1920px 幅を基準にした 1px。幅 13.33 インチのスライドでは 2px = 1pt */
 }
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 html{-webkit-text-size-adjust:100%}
-body{background:var(--backdrop);color:var(--ink);font-family:var(--font);
-  -webkit-font-smoothing:antialiased;font-feature-settings:"palt" 1}
-.deck{width:min(100% - 32px,1280px);margin:32px auto;display:grid;gap:24px}
-
-/* ---------- 1枚の器 ---------- */
-.slide{container-type:inline-size;aspect-ratio:16/9;width:100%;background:var(--paper);overflow:hidden;position:relative}
-.in{position:absolute;inset:0;padding:calc(var(--u)*96) calc(var(--u)*120) calc(var(--u)*80);
-  display:flex;flex-direction:column;font-size:calc(var(--u)*25);line-height:1.8}
-.brand{font-size:calc(var(--u)*18);font-weight:700;letter-spacing:.16em;color:var(--faint);text-transform:uppercase}
-.label{margin-top:calc(var(--u)*28);font-size:calc(var(--u)*20);font-weight:700;color:var(--teal);letter-spacing:.04em}
-.label .no{display:inline-block;background:var(--teal);color:#fff;padding:0 calc(var(--u)*8);margin-right:calc(var(--u)*6);font-variant-numeric:tabular-nums}
-h2{margin-top:calc(var(--u)*12);font-size:calc(var(--u)*56);line-height:1.4;font-weight:700;letter-spacing:-.01em;color:var(--navy)}
-h2 em{font-style:normal;color:var(--orange)} /* キーワード1か所だけ */
-.lead{margin-top:calc(var(--u)*24);font-size:calc(var(--u)*28);color:var(--sub);max-width:calc(var(--u)*1400)}
-.lead b,.after b{color:var(--ink);font-weight:700}
-.body{margin-top:calc(var(--u)*56);flex:1;min-height:0}
-.after{margin-top:calc(var(--u)*28);color:var(--sub);max-width:calc(var(--u)*1500)}
-.note{margin-top:auto;padding-top:calc(var(--u)*20);border-top:1px solid var(--line);font-size:calc(var(--u)*18);color:var(--sub);line-height:1.7}
-.pno{position:absolute;right:calc(var(--u)*120);bottom:calc(var(--u)*40);font-size:calc(var(--u)*18);color:var(--faint);font-variant-numeric:tabular-nums}
-.num{font-variant-numeric:tabular-nums}
-
-/* ---------- 表紙 ---------- */
-.s-cover{background:linear-gradient(135deg,var(--dark) 0%,#1A4566 55%,var(--dark-2) 100%);color:var(--on-dark)}
-.s-cover .brand{color:var(--on-dark-2)}
-.s-cover .rule{width:calc(var(--u)*120);height:calc(var(--u)*3);background:var(--orange);margin-top:auto}
-.s-cover h1{margin-top:calc(var(--u)*40);font-size:calc(var(--u)*96);line-height:1.35;font-weight:700;letter-spacing:-.02em}
-.s-cover h1 em{font-style:normal;color:var(--orange)}
-.s-cover .sub{margin-top:calc(var(--u)*36);font-size:calc(var(--u)*28);color:var(--on-dark-2);line-height:1.8}
-.s-cover .co{margin-top:auto;font-size:calc(var(--u)*20);color:var(--on-dark-2);line-height:1.8}
-.s-cover .co strong{display:block;color:var(--on-dark);font-weight:700;letter-spacing:.16em;font-size:calc(var(--u)*22)}
-
-/* ---------- 結論 ---------- */
-.s-key .body{display:flex;flex-direction:column;justify-content:center;margin-top:0}
-.s-key .big{font-size:calc(var(--u)*72);line-height:1.45;font-weight:700;letter-spacing:-.01em;max-width:calc(var(--u)*1500)}
-.s-key .big + p{margin-top:calc(var(--u)*40);font-size:calc(var(--u)*28);color:var(--sub);max-width:calc(var(--u)*1300)}
-
-/* ---------- 表 ---------- */
+body{background:var(--line);color:var(--sumi);font-family:var(--font);line-break:strict}
+h1,h2,h3{color:var(--midori);font-weight:700;text-wrap:balance}
+.ring{position:absolute}
 table{width:100%;border-collapse:collapse}
-th{font-size:calc(var(--u)*19);font-weight:700;color:#fff;background:var(--navy);text-align:left;padding:calc(var(--u)*12) calc(var(--u)*24)}
-td{padding:calc(var(--u)*22) calc(var(--u)*24);border-bottom:1px solid var(--line);vertical-align:top;line-height:1.6}
-td:first-child{font-weight:700;white-space:nowrap;color:var(--navy)}
+th{background:var(--wakaba-pale);color:var(--midori);font-weight:700;text-align:left}
+td{border-bottom:1px solid var(--line);vertical-align:top}
+td:first-child{font-weight:700;color:var(--midori);white-space:nowrap}
+.must{background:var(--hinata-pale)}
+ol,ul{list-style:none}
+.deck{width:min(100% - 32px,1280px);margin:32px auto;display:grid;gap:24px}
+.slide{container-type:inline-size;aspect-ratio:16/9;width:100%;background:var(--paper);overflow:hidden;position:relative}
+.in{position:absolute;inset:0;padding:calc(var(--u)*88) calc(var(--u)*120) calc(var(--u)*104);display:flex;flex-direction:column;font-size:calc(var(--u)*36);line-height:1.7}
+h2{font-size:calc(var(--u)*60);line-height:1.4}
+.lead{margin-top:calc(var(--u)*20)}
+.body{margin-top:calc(var(--u)*52);flex:1;min-height:0}
+.note{font-size:calc(var(--u)*24);color:var(--sumi-sub);line-height:1.6;padding-right:calc(var(--u)*140)}
+.pno{position:absolute;right:calc(var(--u)*120);bottom:calc(var(--u)*36);font-size:calc(var(--u)*24);color:var(--sumi-sub)}
+.name{position:absolute;left:calc(var(--u)*120);bottom:calc(var(--u)*36);font-size:calc(var(--u)*24);color:var(--sumi-sub)}
 
-/* ---------- 流れ ---------- */
-.flow{display:grid;grid-template-columns:repeat(var(--n,4),1fr);gap:calc(var(--u)*32);list-style:none;counter-reset:f}
-.flow li{counter-increment:f;border-top:calc(var(--u)*3) solid var(--line);padding-top:calc(var(--u)*24)}
-.flow li::before{content:counter(f,decimal-leading-zero);display:block;font-size:calc(var(--u)*20);font-weight:700;color:var(--teal);letter-spacing:.08em}
-.flow li.now{border-top-color:var(--orange)}
-.flow h3{color:var(--navy);margin-top:calc(var(--u)*10);font-size:calc(var(--u)*30);font-weight:700;line-height:1.5}
-.flow p{margin-top:calc(var(--u)*12);color:var(--sub);font-size:calc(var(--u)*23);line-height:1.7}
+/* 表紙 */
+.s-cover .in{justify-content:center;padding-right:calc(var(--u)*900)}
+.s-cover h1{font-size:calc(var(--u)*96);line-height:1.4;white-space:nowrap}
+.s-cover .sub{margin-top:calc(var(--u)*36);font-size:calc(var(--u)*34)}
+.s-cover .ring{width:calc(var(--u)*1000);height:calc(var(--u)*1000);right:calc(var(--u)*-60);top:calc(var(--u)*40)}
+.s-cover .co{position:absolute;left:calc(var(--u)*120);bottom:calc(var(--u)*72);font-size:calc(var(--u)*26);line-height:1.7}
 
-/* ---------- 数字 ---------- */
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:calc(var(--u)*48)}
-.stats div{border-top:calc(var(--u)*4) solid var(--teal);padding-top:calc(var(--u)*28)}
-.stats .v{color:var(--teal);font-size:calc(var(--u)*120);font-weight:700;line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
-.stats .v small{font-size:calc(var(--u)*36);margin-left:calc(var(--u)*6);letter-spacing:0}
-.stats p{margin-top:calc(var(--u)*20);color:var(--sub)}
+/* 結論 */
+.s-key .in{justify-content:center}
+.s-key .big{font-size:calc(var(--u)*84);line-height:1.5;font-weight:700;color:var(--midori)}
+.s-key .big + p{margin-top:calc(var(--u)*36);font-size:calc(var(--u)*36);max-width:calc(var(--u)*1450)}
 
-/* ---------- 画面 ---------- */
-.s-shot .body{display:grid;grid-template-columns:1.55fr 1fr;gap:calc(var(--u)*64);align-items:start}
-.shot{border:1px solid var(--line);border-radius:calc(var(--u)*8);background:#fff;aspect-ratio:16/10;overflow:hidden;display:block;width:100%}
-.shot img{width:100%;height:100%;object-fit:cover;object-position:top left;display:block}
-.points{list-style:none;display:grid;gap:calc(var(--u)*32)}
-.points li{border-top:1px solid var(--line);padding-top:calc(var(--u)*18)}
-.points b{display:block;font-size:calc(var(--u)*27)}
-.points span{display:block;margin-top:calc(var(--u)*6);color:var(--sub);font-size:calc(var(--u)*23);line-height:1.7}
+/* 表 */
+th{font-size:calc(var(--u)*30);padding:calc(var(--u)*16) calc(var(--u)*28)}
+td{padding:calc(var(--u)*36) calc(var(--u)*28);line-height:1.6}
 
-/* ---------- プラン ---------- */
-.plan td,.plan th{text-align:center}
-.plan td:first-child,.plan th:first-child{text-align:left}
-.plan .rec{background:var(--tint)}
-.plan .dot{color:var(--teal)}
-.plan .no{color:var(--faint)}
+/* 流れ */
+.flow{display:grid;grid-template-columns:repeat(var(--n,4),1fr);gap:calc(var(--u)*48);counter-reset:f}
+.flow li{counter-increment:f}
+.flow li::before{content:counter(f);display:grid;place-items:center;width:calc(var(--u)*76);height:calc(var(--u)*76);border-radius:50%;background:var(--midori);color:var(--paper);font-weight:700;font-size:calc(var(--u)*36);line-height:1}
+.flow h3{margin-top:calc(var(--u)*28);font-size:calc(var(--u)*42);line-height:1.45}
+.flow p{margin-top:calc(var(--u)*12)}
 
-/* ---------- 強調の一行（必要なときだけ） ---------- */
-.callout{margin-top:calc(var(--u)*28);background:var(--tint-teal);border-left:calc(var(--u)*6) solid var(--teal);padding:calc(var(--u)*16) calc(var(--u)*24);color:var(--teal);font-weight:700}
+/* グラフ */
+.chart{display:grid;grid-template-columns:repeat(5,1fr);gap:0 calc(var(--u)*56);height:calc(var(--u)*520)}
+.chart .g{display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--u)*8);align-items:end;grid-template-rows:1fr auto;height:100%}
+.chart .bar{display:flex;flex-direction:column;justify-content:flex-end;height:100%;text-align:center;font-size:calc(var(--u)*28);line-height:1.4}
+.chart .bar i{display:block;height:calc(var(--v)*3.8*var(--u));background:var(--wakaba);border:2px solid var(--midori)}
+.chart .bar.m i{background:var(--midori)}
+.chart .age{grid-column:1/-1;border-top:2px solid var(--sumi);padding-top:calc(var(--u)*10);text-align:center;font-weight:700}
+.key{display:flex;gap:calc(var(--u)*40);margin-top:calc(var(--u)*22);font-size:calc(var(--u)*28)}
+.key i{display:inline-block;width:calc(var(--u)*28);height:calc(var(--u)*28);background:var(--wakaba);border:2px solid var(--midori);margin-right:calc(var(--u)*10);vertical-align:calc(var(--u)*-3)}
+.key .m i{background:var(--midori)}
 
-/* ---------- 次の一歩 ---------- */
-.s-next .body{display:flex;flex-direction:column;justify-content:center;margin-top:0}
-.s-next .ask{font-size:calc(var(--u)*64);font-weight:700;line-height:1.45}
-.s-next .how{margin-top:calc(var(--u)*36);font-size:calc(var(--u)*28);color:var(--sub)}
-.s-next .contact{margin-top:calc(var(--u)*64);padding-top:calc(var(--u)*28);border-top:1px solid var(--line);font-size:calc(var(--u)*22);color:var(--sub);line-height:1.8}
-.s-next .contact strong{display:block;color:var(--ink);letter-spacing:.16em;font-size:calc(var(--u)*22)}
+/* 画面 */
+.s-shot .body{display:grid;grid-template-columns:auto 1fr;gap:calc(var(--u)*110);align-items:start}
+.phone{width:calc(var(--u)*540);border:3px solid var(--border);padding:calc(var(--u)*32) calc(var(--u)*32) calc(var(--u)*36);line-height:1.5}
+.phone h3{font-size:calc(var(--u)*36);margin-bottom:calc(var(--u)*22)}
+.phone p{margin-bottom:calc(var(--u)*12);font-size:calc(var(--u)*26)}
+.phone li{border:2px solid var(--border);border-radius:calc(var(--u)*16);padding:calc(var(--u)*15) calc(var(--u)*22);margin-bottom:calc(var(--u)*16);font-size:calc(var(--u)*30)}
+.phone li.on{border-color:var(--midori);background:var(--wakaba-pale);font-weight:700}
+.phone .btn{background:var(--midori);color:var(--paper);border-radius:calc(var(--u)*16);text-align:center;font-weight:700;padding:calc(var(--u)*18);margin:0;font-size:calc(var(--u)*30)}
+.points{display:grid;gap:calc(var(--u)*36)}
+.points b{display:block;font-size:calc(var(--u)*42);color:var(--midori);line-height:1.5}
 
-/* ---------- 前提と注記 ---------- */
-.notes{list-style:none;display:grid;gap:calc(var(--u)*18);max-width:calc(var(--u)*1500);font-size:calc(var(--u)*23);color:var(--sub)}
+/* 費用・次の一歩 */
+.s-plan td.must{font-weight:700;font-size:calc(var(--u)*44)}
+.s-next .in{justify-content:center;padding-right:calc(var(--u)*820)}
+.s-next .ask{font-size:calc(var(--u)*72);font-weight:700;line-height:1.5;color:var(--midori);white-space:nowrap}
+.s-next .how{margin-top:calc(var(--u)*32);font-size:calc(var(--u)*34)}
+.s-next .contact{margin-top:calc(var(--u)*44);font-size:calc(var(--u)*34);font-weight:700}
+.s-next .ring{width:calc(var(--u)*760);height:calc(var(--u)*760);right:calc(var(--u)*70);top:calc(var(--u)*160)}
+
+/* 注記と出典 */
+.notes{display:grid;gap:calc(var(--u)*28)}
 .notes li{padding-left:1.2em;text-indent:-1.2em}
 .notes li::before{content:"・"}
 
-/* ---------- 印刷（PDF） ---------- */
-@page{size:297mm 167.0625mm;margin:0}
+/* 印刷（PDF）。13.33×7.5 インチ */
+@page{size:338.67mm 190.5mm;margin:0}
 @media print{
   body{background:none;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-  .deck{width:297mm;margin:0;gap:0;display:block}
-  .slide{width:297mm;height:167.0625mm;aspect-ratio:auto;break-after:page;page-break-after:always}
+  .deck{width:338.67mm;margin:0;display:block}
+  .slide{width:338.67mm;height:190.5mm;aspect-ratio:auto;break-after:page}
   .slide:last-child{break-after:auto}
 }
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="ring" viewBox="0 0 1000 1000"><circle cx="500" cy="500" r="459" fill="none" stroke="#CDE6CA" stroke-width="62"/><circle cx="440" cy="586" r="354" fill="none" stroke="#A9D3A6" stroke-width="62"/><circle cx="380" cy="672" r="261" fill="none" stroke="#1B603B" stroke-width="38"/><circle cx="321" cy="755" r="178" fill="#FFCB45"/></symbol></svg>
 <main class="deck">
 
-<!-- ========== 表紙 .s-cover ========== -->
-<section class="slide s-cover"><div class="in">
-  <div class="brand">VITALITY DESIGN ／ 民泊運営代行会社向け</div>
-  <span class="rule" aria-hidden="true"></span>
-  <h1>宿泊税の月末作業を、<br><em>確認するだけに。</em></h1>
-  <p class="sub">宿泊税クラウド　画面イメージのご説明</p>
-  <p class="co"><strong>VITALITY DESIGN LLC</strong>バイタリティデザイン合同会社<br>vitality-design.jp ・ contact@vitality-design.jp</p>
+<!-- 表紙 .s-cover（年輪は表紙と最後だけ） -->
+<section class="slide s-cover"><svg class="ring" aria-hidden="true"><use href="#ring"/></svg><div class="in">
+  <h1>年齢を重ねるほど、<br>人生が広がる。</h1>
+  <p class="sub">会社のご紹介</p>
+  <p class="co">バイタリティデザイン合同会社</p>
 </div></section>
 
-<!-- ========== 結論 .s-key ========== -->
+<!-- 結論 .s-key -->
 <section class="slide s-key"><div class="in">
-  <div class="brand">宿泊税クラウド</div>
-  <div class="body">
-    <p class="big">貴社が手を動かすのは、<br>自動で決められない予約だけです。</p>
-    <p>予約を1泊ごとに分けて税額を決め、迷う予約だけを質問の形でお見せします。デモのデータでは933件中54件です。</p>
-  </div>
-  <span class="pno">2</span>
+  <p class="big">はじまりは、働くことから。<br>その先の、人生の楽しみへ。</p>
+  <p>お仕事のご相談から始めて、学びや趣味、仲間づくりへと、一歩ずつ取り組みを広げます。</p>
+  <span class="name">会社のご紹介</span><span class="pno">2</span>
 </div></section>
 
-<!-- ========== 表 .s-table（4列×5行まで） ========== -->
+<!-- 表 .s-table（4列×5行まで） -->
 <section class="slide s-table"><div class="in">
-  <div class="brand">宿泊税クラウド</div>
-  <p class="label"><span class="no">01</span> ／ 手間がかかっている所</p>
-  <h2>手間は、<em>4種類の予約</em>に集まっています。</h2>
-  <p class="lead">大半の予約は機械的に計算できます。<b>時間を取られるのは、判断が要る予約</b>です。</p>
-  <div class="body">
-    <table>
-      <thead><tr><th>予約の種類</th><th>いま起きていること</th><th>こちらがすること</th></tr></thead>
-      <tbody>
-        <tr><td>料金の合計が合わない</td><td>1泊ごとの料金が分からず、手で按分している</td><td>料金カレンダーで補い、合わない分だけ確認する</td></tr>
-        <tr><td>区分の境目の金額</td><td>税込みの扱いで区分が変わり、毎回調べている</td><td>どちらの税額にするかを選ぶだけにする</td></tr>
-        <tr><td>清掃料かどうか不明</td><td>「追加料金」を含めるか、物件ごとに迷う</td><td>質問の形で聞き、答えを次回から使う</td></tr>
-        <tr><td>税込みか別途か未設定</td><td>チャネルごとの扱いが決まっていない</td><td>1回決めれば同じチャネルの全予約に反映する</td></tr>
-      </tbody>
-    </table>
-  </div>
-  <span class="pno">3</span>
+  <h2>働くことから、暮らしのことまで広げます</h2>
+  <p class="lead">いま始めているものと、これからのものを分けてお伝えします。</p>
+  <div class="body"><table>
+    <thead><tr><th>取り組み</th><th>内容</th><th>いまの状況</th></tr></thead>
+    <tbody>
+      <tr><td>働く</td><td>経験を活かせるお仕事との出会い</td><td>準備中（国の許可を得てから）</td></tr>
+      <tr><td>学ぶ・楽しむ</td><td>趣味と体験のお手伝い「meeti.」</td><td>始めています</td></tr>
+      <tr><td>人生のあらゆる場面</td><td>旅、健康づくり、暮らしのご相談</td><td>これから増やします</td></tr>
+    </tbody>
+  </table></div>
+  <span class="name">会社のご紹介</span><span class="pno">3</span>
 </div></section>
 
-<!-- ========== 流れ .s-flow（3〜5個。--n に個数） ========== -->
+<!-- 流れ .s-flow（3〜5個。--n に個数。本当に順番があるときだけ） -->
 <section class="slide s-flow"><div class="in">
-  <div class="brand">宿泊税クラウド</div>
-  <p class="label"><span class="no">02</span> ／ 月の流れ</p>
-  <h2>毎月の作業は、5つの順番で終わります。</h2>
-  <p class="lead">ホーム画面で、今月どこまで進んだかがいつでも分かります。</p>
-  <div class="body">
-    <ol class="flow" style="--n:5">
-      <li><h3>取込</h3><p>前月分の予約を取り込む</p></li>
-      <li><h3>判定</h3><p>1泊ごとに税額を決める</p></li>
-      <li class="now"><h3>要確認</h3><p>決められない予約だけを確認する</p></li>
-      <li><h3>確定・明細</h3><p>オーナー様に明細を送る</p></li>
-      <li><h3>申告</h3><p>自治体ごとの集計表を出す</p></li>
-    </ol>
-  </div>
-  <span class="pno">4</span>
+  <h2>決めるのは、いつもご本人です</h2>
+  <p class="lead">必要のないサービスはお勧めしません。</p>
+  <div class="body"><ol class="flow" style="--n:4">
+    <li><h3>お話をうかがう</h3><p>これまでの経験と、これからの希望を聞きます。</p></li>
+    <li><h3>先にお伝えする</h3><p>内容と費用を、お申し込みの前にご説明します。</p></li>
+    <li><h3>ご本人が決める</h3><p>ご納得いただいてから、お申し込みです。</p></li>
+    <li><h3>一緒に始める</h3><p>当日の準備までお手伝いします。</p></li>
+  </ol></div>
+  <span class="name">会社のご紹介</span><span class="pno">4</span>
 </div></section>
 
-<!-- ========== 数字 .s-stats（3つまで。出典を必ず書く） ========== -->
-<section class="slide s-stats"><div class="in">
-  <div class="brand">宿泊税クラウド</div>
-  <p class="label"><span class="no">03</span> ／ デモの規模</p>
-  <h2>実際の運営代行会社と同じ規模で、お見せします。</h2>
+<!-- グラフ .s-chart（1ページに1つ。割合は棒の上に必ず書く。出典を必ず書く） -->
+<section class="slide s-chart"><div class="in">
+  <h2>60代後半で「高齢者だ」と感じる方は、約3割です</h2>
   <div class="body">
-    <div class="stats">
-      <div><p class="v">144<small>物件</small></p><p>9つの自治体にまたがる物件</p></div>
-      <div><p class="v">933<small>件</small></p><p>1か月分の予約</p></div>
-      <div><p class="v">54<small>件</small></p><p>確認が必要な予約</p></div>
+    <div class="chart" role="img" aria-label="自分を高齢者だと感じる人の割合。60〜64歳は男性19.1%、女性15.4%。65〜69歳は男性30.7%、女性34.3%。70〜74歳は男性49.2%、女性50.5%。75〜79歳は男性68.8%、女性74.2%。80歳以上は男性86.2%、女性86.6%">
+      <div class="g"><span class="bar m" style="--v:19.1">19.1%<i></i></span><span class="bar" style="--v:15.4">15.4%<i></i></span><span class="age">60〜64歳</span></div>
+      <div class="g"><span class="bar m" style="--v:30.7">30.7%<i></i></span><span class="bar" style="--v:34.3">34.3%<i></i></span><span class="age">65〜69歳</span></div>
+      <div class="g"><span class="bar m" style="--v:49.2">49.2%<i></i></span><span class="bar" style="--v:50.5">50.5%<i></i></span><span class="age">70〜74歳</span></div>
+      <div class="g"><span class="bar m" style="--v:68.8">68.8%<i></i></span><span class="bar" style="--v:74.2">74.2%<i></i></span><span class="age">75〜79歳</span></div>
+      <div class="g"><span class="bar m" style="--v:86.2">86.2%<i></i></span><span class="bar" style="--v:86.6">86.6%<i></i></span><span class="age">80歳以上</span></div>
     </div>
+    <p class="key"><span class="m"><i></i>男性</span><span><i></i>女性</span></p>
   </div>
-  <p class="note">数字はすべてデモ用の架空データです（demo/hotel-tax、2026年10月分として表示したとき）。</p>
-  <span class="pno">5</span>
+  <p class="note">出典：内閣府「高齢者の日常生活・地域社会への参加に関する調査」（令和3年度、回答2,435人）</p>
+  <span class="name">会社のご紹介</span><span class="pno">5</span>
 </div></section>
 
-<!-- ========== 画面 .s-shot（画像1枚＋要点3つまで） ========== -->
+<!-- 画面 .s-shot（画像1枚と要点3つまで） -->
 <section class="slide s-shot"><div class="in">
-  <div class="brand">宿泊税クラウド</div>
-  <p class="label"><span class="no">04</span> ／ 要確認の画面</p>
-  <h2>迷う予約は、質問に答えるだけで確定できます。</h2>
+  <h2>LINEから、希望を選んで登録できます</h2>
   <div class="body">
-    <!-- 画面のスクリーンショットに差し替える：<span class="shot"><img src="..." alt="要確認の画面"></span> -->
-    <span class="shot" role="img" aria-label="画面のスクリーンショットを入れる場所">
-      <svg viewBox="0 0 1600 1000" width="100%" height="100%" aria-hidden="true">
-        <rect width="1600" height="1000" fill="#fff"/>
-        <rect x="0" y="0" width="1600" height="72" fill="#F2F2EE"/>
-        <rect x="40" y="120" width="560" height="840" fill="none" stroke="#DADAD4"/>
-        <rect x="640" y="120" width="920" height="840" fill="none" stroke="#DADAD4"/>
-        <text x="800" y="540" text-anchor="middle" font-size="40" fill="#8E8E86" font-family="sans-serif">スクリーンショット（16:10）</text>
-      </svg>
-    </span>
+    <!-- 実際の画面があるときは <img class="phone" src="..." alt="登録の画面"> に差し替える -->
+    <div class="phone" role="img" aria-label="登録画面の見本。どんな働き方がよいかを3つから選ぶ">
+      <p>3つのうち、1つ目です</p><h3>どんな働き方がよいですか</h3>
+      <ul><li class="on">週に1〜2日</li><li>週に3〜4日</li><li>まだ決めていない</li></ul><p class="btn">次へ進む</p>
+    </div>
     <ul class="points">
-      <li><b>左に一覧、右に1件分</b><span>上から順に処理すれば終わります。</span></li>
-      <li><b>項目は質問の形</b><span>「『追加料金 2,000円』は清掃料ですか？」</span></li>
-      <li><b>結果をその場で表示</b><span>選ぶと、確定後の税額がすぐ分かります。</span></li>
+      <li><b>1つの画面に、質問は1つ</b>あといくつあるかを、いつも上に書きます。</li>
+      <li><b>「まだ決めていない」も選べます</b>迷っていても、先へ進めます。</li>
+      <li><b>お電話でもお話しいただけます</b>画面が苦手でも、ご相談いただけます。</li>
     </ul>
   </div>
-  <p class="note">画面イメージです。データはすべて架空です。</p>
-  <span class="pno">6</span>
+  <p class="note">画面は見本です。</p>
+  <span class="name">会社のご紹介</span><span class="pno">6</span>
 </div></section>
 
-<!-- ========== プラン .s-plan（3案まで。おすすめ1列だけ .rec） ========== -->
+<!-- 費用 .s-plan（3案まで。必ず読んでほしい所だけ .must） -->
 <section class="slide s-plan"><div class="in">
-  <div class="brand">宿泊税クラウド</div>
-  <p class="label"><span class="no">05</span> ／ 進め方</p>
-  <h2>まずは、貴社のデータで<em>1か月分</em>を試せます。</h2>
-  <div class="body">
-    <table class="plan">
-      <thead><tr><th></th><th>確認だけ</th><th class="rec">1か月試す</th><th>運用まで</th></tr></thead>
-      <tbody>
-        <tr><td>向いている方</td><td>画面を見て判断したい</td><td class="rec">自社のデータで確かめたい</td><td>毎月の作業を任せたい</td></tr>
-        <tr><td>デモでの確認</td><td class="dot">●</td><td class="rec dot">●</td><td class="dot">●</td></tr>
-        <tr><td>貴社データでの試算</td><td class="no">—</td><td class="rec dot">●</td><td class="dot">●</td></tr>
-        <tr><td>毎月の運用</td><td class="no">—</td><td class="rec no">—</td><td class="dot">●</td></tr>
-        <tr><td>費用</td><td>無料</td><td class="rec">個別見積</td><td>個別見積</td></tr>
-      </tbody>
-    </table>
-  </div>
-  <p class="note">費用は物件数・取込元に応じて個別に見積もります。税務代理は行いません。</p>
-  <span class="pno">7</span>
+  <h2>費用は、お申し込みの前にお伝えします</h2>
+  <div class="body"><table>
+    <thead><tr><th></th><th>ご相談</th><th>meeti. のお手伝い</th></tr></thead>
+    <tbody>
+      <tr><td>費用</td><td class="must">無料</td><td class="must">60分 5,500円（税込）</td></tr>
+      <tr><td>できること</td><td>働き方、趣味、暮らしのお話</td><td>スマホの使い方、お出かけ、写真の整理など</td></tr>
+      <tr><td>別にかかるもの</td><td>ありません</td><td>交通費、飲食代、入浴料などの実費</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">2026年12月時点の meeti. のページの料金です。実費は、事前にご案内します。</p>
+  <span class="name">会社のご紹介</span><span class="pno">7</span>
 </div></section>
 
-<!-- ========== 次の一歩 .s-next（してほしいことを1つだけ） ========== -->
-<section class="slide s-next"><div class="in">
-  <div class="brand">宿泊税クラウド</div>
-  <div class="body">
-    <p class="ask">15分、画面を一緒に<br>操作してみませんか。</p>
-    <p class="how">ご都合のよい日時をメールでお知らせください。オンラインで画面を共有します。</p>
-    <p class="contact"><strong>VITALITY DESIGN LLC</strong>バイタリティデザイン合同会社　contact@vitality-design.jp</p>
-  </div>
-  <span class="pno">8</span>
+<!-- 次の一歩 .s-next（してほしいことを1つだけ） -->
+<section class="slide s-next"><svg class="ring" aria-hidden="true"><use href="#ring"/></svg><div class="in">
+  <p class="ask">まずは、お話を<br>聞かせてください。</p>
+  <p class="how">まだ形になっていない思いでも構いません。ご相談は無料です。</p>
+  <p class="contact">contact@vitality-design.jp</p>
+  <span class="name">会社のご紹介</span><span class="pno">8</span>
 </div></section>
 
-<!-- ========== 前提と注記 .s-notes ========== -->
+<!-- 注記と出典 .s-notes -->
 <section class="slide s-notes"><div class="in">
-  <div class="brand">宿泊税クラウド</div>
-  <p class="label">前提と注記</p>
-  <div class="body">
-    <ul class="notes">
-      <li>本資料の画面は画面イメージです。データ・物件・オーナーはすべて架空です。</li>
-      <li>税率と区分はデモ用の値で、実際の条例とは異なります。</li>
-      <li>本サービスは集計と申告準備の支援であり、税務代理は行いません。申告・納入は特別徴収義務者の名義で行います。</li>
-      <li>作業時間の変化は見込みであり、成果を保証するものではありません。</li>
-    </ul>
-  </div>
-  <span class="pno">9</span>
+  <h2>前提と出典</h2>
+  <div class="body"><ul class="notes">
+    <li>お仕事のご紹介は、国の許可（有料職業紹介事業）を得てから始めます。申し込みはまだ受けていません。</li>
+    <li>登録画面は見本です。実際の画面とは異なる場合があります。</li>
+    <li>高齢者だと感じる割合は、内閣府の令和3年度の調査によります。https://www8.cao.go.jp/kourei/ishiki/r03/gaiyo/pdf/2_9_1.pdf</li>
+  </ul></div>
+  <span class="name">会社のご紹介</span><span class="pno">9</span>
 </div></section>
 
 </main>
